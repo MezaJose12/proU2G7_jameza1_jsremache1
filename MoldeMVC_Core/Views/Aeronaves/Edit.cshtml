@@ -1,0 +1,28 @@
+@model MoldeMVC_Core.Models.AeronaveForm
+@{
+    ViewData["Title"] = "Editar aeronave";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Administración</p>
+    <h1 class="h2 fw-bold mb-0">Editar aeronave</h1>
+</header>
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <partial name="_Form" model="Model" />
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,37 @@
+@using MoldeMVC_Core.Models
+@model Aeropuerto
+@{
+    ViewData["Title"] = "Eliminar aeropuerto";
+    var rutas = (long)(ViewBag.Rutas ?? 0L);
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Administración - Aeropuertos</p>
+    <h1 class="h2 fw-bold mb-0">Eliminar aeropuerto</h1>
+</header>
+<div class="card shadow-sm col-lg-7">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Código IATA</dt><dd class="col-sm-8">@Model.codigoIATA</dd>
+            <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">@Model.nombre</dd>
+            <dt class="col-sm-4">Localidad</dt><dd class="col-sm-8">@Model.localidad</dd>
+            <dt class="col-sm-4">Estado</dt><dd class="col-sm-8">@Model.EstadoTexto</dd>
+        </dl>
+        <hr />
+        @if (rutas > 0)
+        {
+            <div class="alert alert-warning mb-3" role="alert">
+                No se puede eliminar: lo usan @rutas ruta(s). Puede editarlo y marcarlo como inactivo.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+        }
+        else
+        {
+            <p class="mb-3">¿Seguro que desea eliminar este aeropuerto? Esta acción no se puede deshacer.</p>
+            <form asp-action="Delete" asp-route-id="@Model._id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        }
+    </div>
+</div>

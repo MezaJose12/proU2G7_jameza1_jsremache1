@@ -1,0 +1,55 @@
+@using MoldeMVC_Core.Models
+@model DatosPasajero
+@{
+    var tipos = ViewBag.TiposDocumento as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+<h2 class="h6 text-uppercase text-secondary mb-2">Identificación</h2>
+<div class="row g-3 mb-4">
+    <div class="col-sm-5">
+        <label asp-for="TipoDocumento" class="form-label"></label>
+        <select asp-for="TipoDocumento" asp-items="tipos" class="form-select"></select>
+        <span asp-validation-for="TipoDocumento" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-7">
+        <label asp-for="NumeroDocumento" class="form-label"></label>
+        <input asp-for="NumeroDocumento" class="form-control" />
+        <span asp-validation-for="NumeroDocumento" class="text-danger small"></span>
+        <div class="form-text">Cédula: 10 dígitos con dígito verificador. Pasaporte: 5 a 20 letras o números.</div>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-secondary mb-2">Datos personales</h2>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <label asp-for="Nombres" class="form-label"></label>
+        <input asp-for="Nombres" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Nombres" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Apellidos" class="form-label"></label>
+        <input asp-for="Apellidos" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="FechaNacimiento" class="form-label"></label>
+        <input asp-for="FechaNacimiento" class="form-control" type="date" />
+        <span asp-validation-for="FechaNacimiento" class="text-danger small"></span>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-secondary mb-2">Contacto (opcional)</h2>
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="Correo" class="form-label"></label>
+        <input asp-for="Correo" class="form-control" type="email" />
+        <span asp-validation-for="Correo" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" placeholder="0991234567" />
+        <span asp-validation-for="Telefono" class="text-danger small"></span>
+    </div>
+</div>

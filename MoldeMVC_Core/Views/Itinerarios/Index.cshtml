@@ -1,0 +1,44 @@
+@model List<MoldeMVC_Core.Controllers.ItinerariosController.ItinerarioFila>
+@{
+    ViewData["Title"] = "Itinerarios";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 18 - Administración</p>
+    <h1 class="h2 fw-bold mb-0">Itinerarios</h1>
+    <p class="text-secondary mb-0">Viajes de varios tramos (por ejemplo, Galápagos con escala en Guayaquil). Sus vuelos se venden solo como viaje completo (DP-09).</p>
+</header>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nuevo itinerario</a>
+    <a asp-controller="Vuelos" asp-action="Index" class="btn btn-outline-primary">Vuelos</a>
+</div>
+
+<div class="table-responsive card shadow-sm mb-4">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Referencia</th><th>Nombre</th><th>Fecha</th><th>Recorrido</th><th>Tramos</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-muted">No hay itinerarios registrados.</td></tr>
+            }
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@f.Itinerario.referencia</td>
+                    <td>@f.Itinerario.nombre</td>
+                    <td>@f.FechaTexto</td>
+                    <td>@f.RecorridoTexto</td>
+                    <td>@f.Itinerario.NumeroTramos</td>
+                    <td><span class="estado estado-@f.Itinerario.estado">@f.Itinerario.estado</span></td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@f.Itinerario._id">Detalle</a> |
+                        <a asp-action="Edit" asp-route-id="@f.Itinerario._id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@f.Itinerario._id">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

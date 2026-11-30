@@ -1,0 +1,48 @@
+@model ReservaDetalle
+@{
+    ViewData["Title"] = "Confirmación de reserva";
+    var pagada = Model.Compra?.estado == EstadosCompra.Pagada;
+    ViewData["PasoCompra"] = pagada ? 7 : 6;
+    var vuelos = Model.Asignaciones.Where(a => a.Vuelo != null).Select(a => a.Vuelo!).GroupBy(v => v._id).Select(g => g.First()).ToList();
+    var ruta = vuelos.Count == 0 ? "—" : vuelos[0].ruta.origen.localidad + " -> " + vuelos[^1].ruta.destino.localidad;
+    var pasajeros = Model.Asignaciones.Select(a => a.Asignacion.pasajeroId).Distinct().Count();
+}
+
+@* Pantalla 12 - Confirmacion de compra o reserva *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 12 - Confirmación</p>
+        <h1 class="h2 fw-bold">Estado de la reserva</h1>
+    </header>
+
+    @if (!pagada)
+    {
+        <div class="alert alert-info" role="status">La compra no está confirmada como pagada hasta registrar un pago aprobado.</div>
+    }
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Código de reserva</dt><dd class="col-sm-8">@Model.Reserva.CodigoTexto</dd>
+                <dt class="col-sm-4">Estado</dt><dd class="col-sm-8"><span class="badge text-bg-info">@Model.Reserva.estado</span></dd>
+                <dt class="col-sm-4">Compra</dt><dd class="col-sm-8">@(Model.Compra?.estado ?? "Sin compra")</dd>
+                <dt class="col-sm-4">Ruta</dt><dd class="col-sm-8">@ruta</dd>
+                <dt class="col-sm-4">Fecha de viaje</dt><dd class="col-sm-8">@(vuelos.Count == 0 ? "Pendiente" : vuelos[0].FechaTexto)</dd>
+                <dt class="col-sm-4">Pasajeros</dt><dd class="col-sm-8">@pasajeros</dd>
+                <dt class="col-sm-4">Total</dt><dd class="col-sm-8">@Model.Total.ToString("N2") USD</dd>
+            </dl>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="MisReservas" class="btn btn-primary">Mis reservas</a>
+        @if (Model.PuedePagar)
+        {
+            <a asp-action="Pagar" asp-route-id="@Model.Reserva._id" class="btn btn-outline-primary">Continuar al pago simulado</a>
+        }
+        @if (pagada)
+        {
+            <a asp-controller="Comprobantes" asp-action="Index" class="btn btn-outline-primary">Ver comprobantes</a>
+        }
+    </div>
+</div>

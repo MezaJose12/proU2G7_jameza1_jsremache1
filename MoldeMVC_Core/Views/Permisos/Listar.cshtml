@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+@{
+    ViewData["Title"] = "Gestion de Permisos";
+}
+<div class="container mt-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">MOD-11 - Seguridad</p>
+        <h1 class="h2 fw-bold mb-0">Gestion de Permisos</h1>
+    </header>
+    <div class="table-responsive card shadow-sm mb-4">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Rol</th><th class="text-center">Acciones</th></tr></thead>
+        <tbody>
+            @foreach (var rol in Model)
+            {
+                <tr>
+                    <td>@rol.Name</td>
+                    <td class="text-center">
+                        <a asp-action="Index" asp-route-rolId="@rol.Id"
+                           class="btn btn-outline-info btn-sm">Gestionar permisos</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>

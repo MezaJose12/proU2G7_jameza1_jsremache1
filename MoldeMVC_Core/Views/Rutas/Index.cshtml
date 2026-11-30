@@ -1,0 +1,41 @@
+@using MoldeMVC_Core.Models
+@model IEnumerable<Ruta>
+@{
+    ViewData["Title"] = "Rutas";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Administración - Rutas y aeropuertos</p>
+    <h1 class="h2 fw-bold mb-0">Rutas y frecuencias</h1>
+</header>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nueva ruta</a>
+    <a asp-controller="Aeropuertos" asp-action="Index" class="btn btn-outline-primary">Aeropuertos</a>
+    <a asp-controller="Itinerarios" asp-action="Index" class="btn btn-outline-secondary">Itinerarios</a>
+</div>
+
+<div class="table-responsive card shadow-sm mb-4">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Ruta</th><th>Origen</th><th>Destino</th><th>Tarifa</th><th>Frecuencias activas</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.RutaTexto</td>
+                    <td>@item.origen.localidad</td>
+                    <td>@item.destino.localidad</td>
+                    <td>@item.PrecioTexto</td>
+                    <td>@item.FrecuenciasActivas de @item.frecuencias.Count</td>
+                    <td><span class="estado @(item.activa ? "estado-ACTIVO" : "estado-INACTIVO")">@item.EstadoTexto</span></td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@item._id">Frecuencias</a> |
+                        <a asp-action="Edit" asp-route-id="@item._id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@item._id">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

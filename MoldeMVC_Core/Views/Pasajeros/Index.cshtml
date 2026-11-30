@@ -1,0 +1,54 @@
+﻿@using MoldeMVC_Core.Models
+@model IEnumerable<Pasajero>
+
+@{
+    ViewData["Title"] = "Pasajeros";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 20 - Gestión operativa</p>
+    <h1 class="h2 fw-bold mb-0">Pasajeros</h1>
+</header>
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nuevo pasajero</a>
+    <form method="get" class="d-flex gap-2" role="search">
+        <label class="visually-hidden" for="buscar">Buscar pasajero</label>
+        <input id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Nombre, apellido o documento" />
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </form>
+</div>
+<div class="table-responsive card shadow-sm mb-4">
+<table class="table table-hover align-middle mb-0">
+    <thead>
+        <tr>
+            <th>Pasajero</th>
+            <th>Documento</th>
+            <th>Edad</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-muted">No hay pasajeros que coincidan con la búsqueda.</td></tr>
+        }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NombreCompleto</td>
+                <td>@item.DocumentoTexto</td>
+                <td>@item.EdadTexto</td>
+                <td>@item.CorreoTexto</td>
+                <td>@item.TelefonoTexto</td>
+                <td class="text-nowrap">
+                    <a asp-action="Details" asp-route-id="@item._id">Detalle</a> |
+                    <a asp-action="Edit" asp-route-id="@item._id">Editar</a> |
+                    <a asp-action="Delete" asp-route-id="@item._id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>

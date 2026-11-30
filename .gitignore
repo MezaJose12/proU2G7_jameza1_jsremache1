@@ -1,0 +1,85 @@
+# ============================================================
+#  .gitignore - ASP.NET Core MVC (MoldeMVC_Core)
+# ============================================================
+
+# ---- Visual Studio ----
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.vspscc
+*.vssscc
+*.ncb
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+
+# ---- Visual Studio Code / Rider ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sln.iml
+
+# ---- Compilación ----
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+*.pubxml
+*.publishproj
+PublishScripts/
+
+# ---- NuGet ----
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# ---- Pruebas / cobertura ----
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+
+# ---- Configuración local y secretos ----
+appsettings.*.local.json
+appsettings.Local.json
+**/Properties/serviceDependencies.local.json
+**/Properties/serviceDependencies.local.json.user
+*.env
+.env*
+secrets.json
+
+# ---- Node (si se usa libman/npm) ----
+node_modules/
+
+# ---- Archivos temporales / SO ----
+*.tmp
+*.temp
+*.log
+*.cache
+~$*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Claude Code (configuración local) ----
+.claude/settings.local.json

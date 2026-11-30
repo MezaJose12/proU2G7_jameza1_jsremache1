@@ -1,0 +1,102 @@
+@using MoldeMVC_Core.Models
+@using MoldeMVC_Core.Controllers
+@model CatalogoForm
+@{
+    var creando = string.IsNullOrEmpty(Model._id);
+    var administrable = CatalogosController.EsAdministrable(Model.tipo);
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<input type="hidden" asp-for="_id" />
+
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="tipo" class="form-label"></label>
+        @if (creando)
+        {
+            <select asp-for="tipo" class="form-select" id="tipoCatalogo">
+                @foreach (var t in CatalogosController.TiposAdministrables)
+                {
+                    <option value="@t">@(t == TiposCatalogo.MarcaTarjeta ? "Marca de tarjeta" : "Método de pago")</option>
+                }
+            </select>
+            <span asp-validation-for="tipo" class="text-danger small"></span>
+        }
+        else
+        {
+            <input class="form-control" value="@Model.tipo" readonly />
+        }
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="codigo" class="form-label"></label>
+        @if (creando)
+        {
+            <input asp-for="codigo" class="form-control text-uppercase" placeholder="DISCOVER" />
+            <span asp-validation-for="codigo" class="text-danger small"></span>
+        }
+        else
+        {
+            <input class="form-control" value="@Model.codigo" readonly />
+            <div class="form-text">El código no cambia: lo usan los pagos y la aplicación.</div>
+        }
+    </div>
+    <div class="col-12">
+        <label asp-for="descripcion" class="form-label"></label>
+        <input asp-for="descripcion" class="form-control" />
+        <span asp-validation-for="descripcion" class="text-danger small"></span>
+    </div>
+
+    @if (creando || Model.tipo == TiposCatalogo.MarcaTarjeta)
+    {
+        <div class="col-12" data-solo-marca>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label asp-for="longitudNumero" class="form-label"></label>
+                    <input asp-for="longitudNumero" class="form-control" type="number" min="12" max="19" />
+                    <span asp-validation-for="longitudNumero" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="longitudCodigoSeguridad" class="form-label"></label>
+                    <input asp-for="longitudCodigoSeguridad" class="form-control" type="number" min="3" max="4" />
+                    <span asp-validation-for="longitudCodigoSeguridad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="prefijosReferencia" class="form-label"></label>
+                    <input asp-for="prefijosReferencia" class="form-control" placeholder="51-55, 2221-2720" />
+                    <span asp-validation-for="prefijosReferencia" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (creando || administrable)
+    {
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input asp-for="activo" class="form-check-input" role="switch" />
+                <label asp-for="activo" class="form-check-label"></label>
+            </div>
+            <div class="form-text">Solo los valores activos se ofrecen en la pantalla de pago.</div>
+        </div>
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-info small mb-0" role="status">Código del sistema: solo se puede cambiar la descripción que ven los usuarios.</div>
+        </div>
+    }
+</div>
+
+@if (creando)
+{
+    <script>
+        // Muestra los campos de la marca solo cuando el tipo es "Marca de tarjeta"
+        document.addEventListener('DOMContentLoaded', function () {
+            var tipo = document.getElementById('tipoCatalogo');
+            var bloque = document.querySelector('[data-solo-marca]');
+            function actualizar() { bloque.hidden = tipo.value !== '@TiposCatalogo.MarcaTarjeta'; }
+            tipo.addEventListener('change', actualizar);
+            actualizar();
+        });
+    </script>
+}

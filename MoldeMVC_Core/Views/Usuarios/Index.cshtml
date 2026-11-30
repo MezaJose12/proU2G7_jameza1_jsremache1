@@ -1,0 +1,71 @@
+﻿@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityUser>
+@{
+    ViewData["Title"] = "Gestion de Usuarios";
+    var roles = ViewBag.RolesPorUsuario as Dictionary<string, IList<string>> ?? new();
+}
+<div class="container mt-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 20 - Gestión operativa</p>
+        <h1 class="h2 fw-bold mb-0">Gestion de usuarios y roles</h1>
+    </header>
+    @if (User.IsInRole("SuperAdmin"))
+    {
+        <a asp-action="Create" class="btn btn-primary mb-3">Nuevo usuario</a>
+    }
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <label class="visually-hidden" for="buscar">Buscar</label>
+            <input id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control"
+                   placeholder="usuario o correo" />
+        </div>
+        <div class="col-auto"><button class="btn btn-dark">Consultar</button></div>
+    </form>
+
+    <div class="table-responsive card shadow-sm mb-4">
+    <table class="table align-middle mb-0">
+        <thead class="table-dark">
+            <tr><th>Usuario</th><th>Correo</th><th>Roles</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                var r = roles.ContainsKey(u.Id) ? roles[u.Id] : new List<string>();
+                <tr>
+                    <td>@u.UserName</td>
+                    <td>@u.Email</td>
+                    <td>
+                        @if (r.Any())
+                        {
+                            foreach (var n in r)
+                            {
+                                <span class="badge bg-primary me-1">@n</span>
+                            }
+                        }
+                        else
+                        {
+
+                            <span class="text-secondary">Sin roles</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <a asp-action="EditarRoles" asp-route-usuarioId="@u.Id"
+                               class="btn btn-warning btn-sm">Asignar rol</a>
+                        }
+                        @if (User.IsInRole("SuperAdmin") || !r.Contains("SuperAdmin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-secondary btn-sm">Editar</a>
+                        }
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <a asp-action="Delete" asp-route-id="@u.Id" class="btn btn-outline-danger btn-sm">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>
+

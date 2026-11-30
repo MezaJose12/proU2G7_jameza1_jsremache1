@@ -1,0 +1,396 @@
+/* =====================================================================
+   Aerolinea VIP - estilos propios
+   Colores y estilos tomados tal cual del proyecto de la Unidad 1
+   (proU1G7_jameza1_jsremache1, Content/Site.css y bootstrap-custom.scss):
+   primario morado #6f42c1, fondo lavanda y cielo animado.
+   ===================================================================== */
+
+:root {
+    /* Paleta del proyecto original ($brand-purple) */
+    --vip-morado: #6f42c1;          /* $primary */
+    --vip-morado-hover: #59359a;    /* tono hover de Bootstrap para $primary */
+    --vip-morado-activo: #533291;   /* tono active de Bootstrap para $primary */
+    --vip-lavanda: #f6f3fc;         /* fondo del body */
+    --vip-lavanda-2: #e9e2f8;
+    --vip-gris-texto: #6c757d;
+
+    /* Semantica de asientos (igual que el proyecto original) */
+    --asiento-disponible: #198754;
+    --asiento-reservado: #6f42c1;
+    --asiento-ocupado: #dc3545;
+
+    /* Bootstrap con $primary = #6f42c1 (bootstrap-custom.scss) */
+    --bs-primary: #6f42c1;
+    --bs-primary-rgb: 111, 66, 193;
+    --bs-link-color: #6f42c1;
+    --bs-link-color-rgb: 111, 66, 193;
+    --bs-link-hover-color: #59359a;
+    --bs-link-hover-color-rgb: 89, 53, 154;
+    --bs-primary-text-emphasis: #2c1a4d;
+    --bs-primary-bg-subtle: #e2d9f3;
+    --bs-primary-border-subtle: #c5b3e6;
+}
+
+/* Fondo general */
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--vip-lavanda);
+}
+
+/* ---------- Botones (primario morado, como en el proyecto original) ---------- */
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #6f42c1;
+    --bs-btn-border-color: #6f42c1;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #5e38a4;
+    --bs-btn-hover-border-color: #59359a;
+    --bs-btn-focus-shadow-rgb: 133, 94, 202;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #59359a;
+    --bs-btn-active-border-color: #533291;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #6f42c1;
+    --bs-btn-disabled-border-color: #6f42c1;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #6f42c1;
+    --bs-btn-border-color: #6f42c1;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #6f42c1;
+    --bs-btn-hover-border-color: #6f42c1;
+    --bs-btn-focus-shadow-rgb: 111, 66, 193;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #6f42c1;
+    --bs-btn-active-border-color: #6f42c1;
+    --bs-btn-disabled-color: #6f42c1;
+    --bs-btn-disabled-border-color: #6f42c1;
+}
+
+/* Boton de acento: en el original no habia dorado; se usa el boton claro sobre morado */
+.btn-dorado {
+    --bs-btn-color: #6f42c1;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #6f42c1;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #6f42c1;
+    --bs-btn-hover-border-color: #6f42c1;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #59359a;
+    --bs-btn-active-border-color: #59359a;
+    font-weight: 600;
+}
+
+/* Foco visible (accesibilidad A2) en morado */
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus, a:focus-visible {
+    border-color: #b7a0e0;
+    box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.25);
+    outline: none;
+}
+
+.form-check-input:checked {
+    background-color: #6f42c1;
+    border-color: #6f42c1;
+}
+
+.page-link { color: #6f42c1; }
+.active > .page-link, .page-link.active { background-color: #6f42c1; border-color: #6f42c1; }
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background-color: #6f42c1; }
+.dropdown-item.active, .dropdown-item:active { background-color: #6f42c1; }
+
+/* ---------- Barra superior: navbar-dark bg-primary rounded-4 shadow (original) ---------- */
+.navbar-vip {
+    background-color: var(--vip-morado);
+    max-width: 1200px;
+}
+
+.navbar-vip .navbar-brand {
+    color: #fff;
+}
+
+.navbar-vip .navbar-brand .marca-acento { color: inherit; }
+
+.navbar-vip .nav-link {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.navbar-vip .nav-link:hover,
+.navbar-vip .nav-link:focus {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.navbar-vip .nav-link.active {
+    color: #fff;
+}
+
+.navbar-vip .btn-link.nav-link { text-decoration: none; }
+
+/* ---------- Capa del cielo animado (original) ---------- */
+.aviation-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient( 135deg, #f6f3fc 0%, #e9e2f8 45%, #dce8fa 100% );
+}
+
+/* Luz ambiental */
+.sky-glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    top: 15%;
+    left: 50%;
+    border-radius: 50%;
+    background: rgba(142, 68, 173, 0.12);
+    filter: blur(70px);
+    transform: translateX(-50%);
+    animation: glow-pulse 8s ease-in-out infinite alternate;
+}
+
+/* Aviones */
+.flight-plane {
+    position: absolute;
+    color: #6f42c1;
+    font-size: 32px;
+    opacity: 0.45;
+    left: -70px;
+    animation: fly-across 24s linear infinite;
+}
+
+.plane-one {
+    top: 22%;
+    animation-duration: 28s;
+}
+
+.plane-two {
+    top: 69%;
+    font-size: 23px;
+    opacity: 0.3;
+    animation-duration: 38s;
+    animation-delay: -12s;
+}
+
+.plane-three {
+    top: 91%;
+    font-size: 27px;
+    opacity: 0.25;
+    animation-duration: 34s;
+    animation-delay: -22s;
+}
+
+/* Nubes */
+.sky-cloud {
+    position: absolute;
+    width: 100px;
+    height: 28px;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.55);
+    filter: blur(2px);
+    animation: cloud-drift 32s linear infinite;
+}
+
+    .sky-cloud::before,
+    .sky-cloud::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: inherit;
+    }
+
+    .sky-cloud::before {
+        width: 45px;
+        height: 45px;
+        left: 15px;
+        bottom: 5px;
+    }
+
+    .sky-cloud::after {
+        width: 35px;
+        height: 35px;
+        right: 15px;
+        bottom: 3px;
+    }
+
+.cloud-one {
+    top: 18%;
+    left: 10%;
+}
+
+.cloud-two {
+    top: 67%;
+    left: 65%;
+    transform: scale(1.3);
+}
+
+.cloud-three {
+    top: 85%;
+    left: 35%;
+    transform: scale(0.8);
+    animation-delay: -20s;
+}
+
+/* Movimiento */
+@keyframes fly-across {
+    from {
+        left: -70px;
+        transform: translateY(0) rotate(-5deg);
+    }
+
+    50% {
+        transform: translateY(-18px) rotate(-5deg);
+    }
+
+    to {
+        left: calc(100% + 70px);
+        transform: translateY(0) rotate(-5deg);
+    }
+}
+
+@keyframes cloud-drift {
+    from {
+        margin-left: -150px;
+    }
+
+    to {
+        margin-left: calc(100vw + 150px);
+    }
+}
+
+@keyframes glow-pulse {
+    from {
+        opacity: 0.5;
+        transform: translateX(-50%) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.15);
+    }
+}
+
+/* El contenido queda por encima del fondo */
+body > header, .body-content, body > footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Accesibilidad: reducir animaciones si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+    .flight-plane,
+    .sky-cloud,
+    .sky-glow {
+        animation: none;
+    }
+}
+
+/* ---------- Contenido (body-content del original) ---------- */
+.body-content {
+    max-width: 1200px;
+    margin: 15px auto 0;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Tarjetas como en el original: card shadow-sm con encabezado blanco */
+.card {
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+}
+
+.card-header {
+    background-color: #fff;
+}
+
+.titulo-pantalla {
+    font-weight: 700;
+}
+
+/* Estados (texto + color, accesibilidad A5) */
+.estado { font-size: .8rem; font-weight: 600; padding: .25em .6em; border-radius: .5rem; }
+.estado-PENDIENTE { background: #fff3cd; color: #7a5b00; }
+.estado-CONFIRMADA, .estado-PAGADA, .estado-APROBADO, .estado-EMITIDO, .estado-COMPLETADO, .estado-ACTIVO, .estado-DISPONIBLE, .estado-CONFIRMADO { background: #d1e7dd; color: #0f5132; }
+.estado-CANCELADA, .estado-ANULADA, .estado-RECHAZADO, .estado-CANCELADO, .estado-NO_DISPONIBLE, .estado-ANULADO { background: #f8d7da; color: #842029; }
+.estado-EXPIRADA, .estado-LIBERADA, .estado-INACTIVO, .estado-REVERSADO { background: #e2e3e5; color: #41464b; }
+.estado-PROGRAMADO { background: #e2d9f3; color: #2c1a4d; }
+
+/* ---------- Mapa de asientos (DP-11), como en el proyecto de la Unidad 1 ---------- */
+/* Asiento reservado (pendiente de pago) en morado; disponible = btn-success, ocupado = btn-danger */
+.btn.seat-reserved, .btn.seat-reserved.disabled {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #6f42c1;
+    --bs-btn-border-color: #6f42c1;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #6f42c1;
+    --bs-btn-disabled-border-color: #6f42c1;
+    --bs-btn-disabled-opacity: 1;
+}
+.badge.seat-reserved { background-color: #6f42c1; }
+
+/* Compatibilidad con la vista Vuelos/Details (badges) */
+.asiento-disponible { background: var(--asiento-disponible); }
+.asiento-reservado { background: var(--asiento-reservado); }
+.asiento-ocupado { background: var(--asiento-ocupado); }
+.badge.asiento-disponible, .badge.asiento-reservado, .badge.asiento-ocupado { color: #fff; }
+
+@media print {
+    header, footer, .aviation-background, .no-imprimir, .no-print { display: none !important; }
+    .body-content { padding: 0; }
+}
+
+/* ---------- Formularios (Identity: form-floating) ---------- */
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* ---------- Pie: bg-primary text-white mt-5 py-4 rounded-top-4 (original) ---------- */
+.footer-vip {
+    background-color: var(--vip-morado);
+    color: #fff;
+    max-width: 1200px;
+    margin: 3rem auto 0 !important;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+/* ---------- Barra de progreso del proceso de compra ---------- */
+.pasos-compra-barra { height: .5rem; }
+.pasos-compra-barra .progress-bar { background-color: var(--vip-morado); transition: width .3s ease-in-out; }
+.pasos-compra-lista { gap: .25rem; }
+.pasos-compra-lista .paso { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.paso-circulo {
+    width: 2rem; height: 2rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .9rem;
+    border: 2px solid #ced4da; background: #fff; color: var(--vip-gris-texto);
+}
+.paso-texto { font-size: .78rem; margin-top: .25rem; color: var(--vip-gris-texto); }
+.paso-hecho .paso-circulo { background: var(--vip-lavanda-2); border-color: var(--vip-morado); color: var(--vip-morado); }
+.paso-actual .paso-circulo { background: var(--vip-morado); border-color: var(--vip-morado); color: #fff; box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .2); }
+.paso-actual .paso-texto { color: var(--vip-morado); font-weight: 600; }
+@media (max-width: 575.98px) {
+    .paso-texto { display: none; }
+    .paso-actual .paso-texto { display: block; }
+}
+
+/* ---------- Navegacion del panel de administracion ---------- */
+.nav-admin .breadcrumb { --bs-breadcrumb-divider: "›"; }
+.nav-admin-modulos .nav-link { padding: .3rem .75rem; color: var(--vip-morado); }
+.nav-admin-modulos .nav-link.active { background-color: var(--vip-morado); color: #fff; }
+.nav-admin-modulos .nav-link:not(.active):hover { background-color: var(--vip-lavanda-2); }
+
+/* Resumen de validacion sin errores: no mostrar el recuadro .alert vacio */
+.alert.validation-summary-valid {
+    display: none;
+}

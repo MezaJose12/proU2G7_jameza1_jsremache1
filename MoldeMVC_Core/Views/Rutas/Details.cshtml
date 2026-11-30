@@ -1,0 +1,93 @@
+@using MoldeMVC_Core.Models
+@using MoldeMVC_Core.Services
+@model Ruta
+@{
+    ViewData["Title"] = "Frecuencias " + Model.RutaTexto;
+    var nueva = ViewBag.Frecuencia as FrecuenciaForm ?? new FrecuenciaForm { rutaId = Model._id };
+    var dias = ViewBag.Dias as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    string H(string h) => h.Length >= 5 ? h.Substring(0, 5) : h;
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Administración - Rutas</p>
+    <h1 class="h2 fw-bold mb-0">Ruta @Model.RutaTexto</h1>
+    <p class="text-secondary mb-0">@Model.origen.localidad → @Model.destino.localidad · @Model.PrecioTexto por pasajero · @Model.EstadoTexto</p>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="table-responsive card shadow-sm">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Día</th><th>Salida</th><th>Llegada</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                    @if (Model.frecuencias.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-muted">La ruta aún no tiene frecuencias.</td></tr>
+                    }
+                    @foreach (var f in Model.frecuencias.OrderBy(f => f.diaSemana).ThenBy(f => f.horaSalida))
+                    {
+                        <tr>
+                            <td>@VueloService.Dias[f.diaSemana]</td>
+                            <td>@H(f.horaSalida)</td>
+                            <td>@H(f.horaLlegada)</td>
+                            <td><span class="estado @(f.activa ? "estado-ACTIVO" : "estado-INACTIVO")">@(f.activa ? "Activa" : "Inactiva")</span></td>
+                            <td class="text-nowrap text-end">
+                                <form asp-action="CambiarFrecuencia" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@Model._id" />
+                                    <input type="hidden" name="frecuenciaIdSql" value="@f.idSql" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">@(f.activa ? "Desactivar" : "Activar")</button>
+                                </form>
+                                <form asp-action="EliminarFrecuencia" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@Model._id" />
+                                    <input type="hidden" name="frecuenciaIdSql" value="@f.idSql" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar esta frecuencia?');">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-outline-primary">Editar ruta</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver a rutas</a>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-1">Agregar frecuencia</h2>
+                <hr class="mt-2 mb-3" />
+                <form asp-action="AgregarFrecuencia" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    <input type="hidden" name="rutaId" value="@Model._id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="diaSemana">Día de la semana</label>
+                        <select id="diaSemana" name="diaSemana" class="form-select" asp-items="dias" data-val="true" data-val-required="Seleccione el día.">
+                            <option value="">-- Seleccione --</option>
+                        </select>
+                        @Html.ValidationMessage("diaSemana", null, new { @class = "text-danger small" })
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="horaSalida">Hora de salida</label>
+                            <input id="horaSalida" name="horaSalida" type="time" class="form-control" value="@(nueva.horaSalida?.ToString(@"hh\:mm"))" data-val="true" data-val-required="Ingrese la hora de salida." />
+                            @Html.ValidationMessage("horaSalida", null, new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="horaLlegada">Hora de llegada</label>
+                            <input id="horaLlegada" name="horaLlegada" type="time" class="form-control" value="@(nueva.horaLlegada?.ToString(@"hh\:mm"))" data-val="true" data-val-required="Ingrese la hora de llegada." />
+                            @Html.ValidationMessage("horaLlegada", null, new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Agregar frecuencia</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

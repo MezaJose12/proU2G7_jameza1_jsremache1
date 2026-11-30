@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Crear Rol";
+}
+<div class="container mt-4" style="max-width:500px">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">MOD-11 - Seguridad</p>
+        <h1 class="h2 fw-bold mb-0">Crear nuevo rol</h1>
+    </header>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label class="form-label" for="roleName">Nombre del rol *</label>
+            <input id="roleName" name="roleName" class="form-control" required maxlength="50" />
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+        <button type="submit" class="btn btn-success">Guardar</button>
+    </form>
+</div>

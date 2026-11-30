@@ -1,0 +1,30 @@
+@model MoldeMVC_Core.Controllers.AsignacionesController.AsignacionFila
+@{
+    ViewData["Title"] = "Detalle de asignación";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Asignaciones</p>
+    <h1 class="h2 fw-bold mb-0">Detalle de asignación</h1>
+</header>
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body p-4">
+        <partial name="_Resumen" model="Model" />
+        <hr />
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.PuedeCambiarAsiento)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Asignacion._id" class="btn btn-primary">Cambiar asiento</a>
+            }
+            @if (Model.PuedeEliminar)
+            {
+                <a asp-action="Delete" asp-route-id="@Model.Asignacion._id" class="btn btn-outline-danger">Eliminar</a>
+            }
+            @if (Model.Reserva != null)
+            {
+                <a asp-controller="Reservas" asp-action="Detalle" asp-route-id="@Model.Reserva._id" class="btn btn-outline-primary">Ver reserva</a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver a asignaciones</a>
+        </div>
+    </div>
+</div>

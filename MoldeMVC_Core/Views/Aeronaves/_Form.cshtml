@@ -1,0 +1,33 @@
+@using MoldeMVC_Core.Models
+@model AeronaveForm
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<input type="hidden" asp-for="_id" />
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="matricula" class="form-label"></label>
+        <input asp-for="matricula" class="form-control text-uppercase" placeholder="AV-04" />
+        <span asp-validation-for="matricula" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="estado" class="form-label"></label>
+        <select asp-for="estado" class="form-select">
+            <option value="@EstadosAeronave.Disponible">Disponible</option>
+            <option value="@EstadosAeronave.NoDisponible">No disponible</option>
+        </select>
+        <span asp-validation-for="estado" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="fabricante" class="form-label"></label>
+        <input asp-for="fabricante" class="form-control" />
+        <span asp-validation-for="fabricante" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="modelo" class="form-label"></label>
+        <input asp-for="modelo" class="form-control" />
+        <span asp-validation-for="modelo" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-text">Toda aeronave tiene la cabina de 7 asientos: 1D, 2D, 2I, 3D, 3I, 4D y 4I (RT-01, DP-11).</div>
+    </div>
+</div>

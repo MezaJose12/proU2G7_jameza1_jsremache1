@@ -1,0 +1,21 @@
+@model MoldeMVC_Core.Controllers.ItinerariosController.ItinerarioFila
+@* Tabla de tramos de un itinerario (detalle y confirmacion de eliminacion) *@
+<div class="table-responsive card shadow-sm">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Tramo</th><th>Fecha</th><th>Ruta</th><th>Horario</th><th>Aeronave</th><th>Estado del vuelo</th></tr></thead>
+        <tbody>
+            @for (var i = 0; i < Model.Vuelos.Count; i++)
+            {
+                var v = Model.Vuelos[i];
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td>@v.FechaTexto</td>
+                    <td>@v.RutaTexto</td>
+                    <td>@v.HorarioTexto</td>
+                    <td>@v.AeronaveTexto</td>
+                    <td><span class="estado estado-@v.estado">@v.estado</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

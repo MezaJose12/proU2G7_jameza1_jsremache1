@@ -1,0 +1,61 @@
+﻿@using MoldeMVC_Core.Models
+@model Pasajero
+
+@{
+    ViewData["Title"] = "Detalle del pasajero";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 20 - Gestión operativa</p>
+    <h1 class="h2 fw-bold mb-0">Detalle del pasajero</h1>
+</header>
+<div>
+    <h4>@Model.NombreCompleto</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Documento</dt>
+        <dd class="col-sm-9">@Model.DocumentoTexto</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.fechaNacimiento)</dt>
+        <dd class="col-sm-9">@Model.FechaNacimientoTexto (@Model.EdadTexto)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.correo)</dt>
+        <dd class="col-sm-9">@Model.CorreoTexto</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.telefono)</dt>
+        <dd class="col-sm-9">@Model.TelefonoTexto</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.fechaRegistro)</dt>
+        <dd class="col-sm-9">@Model.RegistroTexto</dd>
+    </dl>
+</div>
+
+<h5>Vuelos asignados</h5>
+<div class="table-responsive card shadow-sm mb-4">
+<table class="table table-sm align-middle mb-0">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Ruta</th>
+            <th>Asiento</th>
+            <th>Importe</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var viaje in Model.Viajes)
+        {
+            <tr>
+                <td>@viaje.FechaTexto</td>
+                <td>@viaje.Ruta</td>
+                <td>@viaje.Asiento</td>
+                <td>@viaje.ImporteTexto</td>
+                <td>@viaje.Estado</td>
+                <td><a asp-controller="Vuelos" asp-action="Details" asp-route-id="@viaje.VueloId">Ver vuelo</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+<div class="d-flex gap-2 mt-3">
+    <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-outline-primary">Editar datos</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+</div>

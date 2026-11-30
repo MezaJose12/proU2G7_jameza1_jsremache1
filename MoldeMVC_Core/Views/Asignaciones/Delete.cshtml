@@ -1,0 +1,28 @@
+@model MoldeMVC_Core.Controllers.AsignacionesController.AsignacionFila
+@{
+    ViewData["Title"] = "Eliminar asignación";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Asignaciones</p>
+    <h1 class="h2 fw-bold mb-0">Eliminar asignación</h1>
+</header>
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body p-4">
+        <partial name="_Resumen" model="Model" />
+        <hr />
+        @if (!Model.PuedeEliminar)
+        {
+            <div class="alert alert-warning mb-3" role="alert">Solo se eliminan asignaciones canceladas o liberadas y sin check-in. Para liberar un asiento vigente, cancele la reserva.</div>
+            <a asp-action="Details" asp-route-id="@Model.Asignacion._id" class="btn btn-outline-secondary">Volver</a>
+        }
+        else
+        {
+            <p class="mb-3">¿Seguro que desea eliminar esta asignación? Ya no ocupa asiento; se borrará del historial.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Asignacion._id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                <a asp-action="Details" asp-route-id="@Model.Asignacion._id" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        }
+    </div>
+</div>

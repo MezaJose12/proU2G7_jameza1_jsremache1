@@ -1,0 +1,48 @@
+@model BusquedaVuelo
+@{
+    ViewData["Title"] = "Buscar vuelos";
+    ViewData["PasoCompra"] = 1;
+}
+
+@* Pantalla 5 - Busqueda de vuelos *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 5 - Área pública</p>
+        <h1 class="h2 fw-bold">Buscar vuelos</h1>
+        <p class="text-secondary">Indica tu ruta, fecha y cantidad de pasajeros. La disponibilidad se confirma para cada vuelo.</p>
+    </header>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <partial name="_FormBusqueda" model="Model" view-data='new ViewDataDictionary(ViewData) { ["Modo"] = "Buscar" }' />
+        </div>
+    </div>
+
+    <section class="card shadow-sm" aria-labelledby="days-title">
+        <div class="card-body">
+            <h2 id="days-title" class="h5">Días de operación</h2>
+            @if (Model.Rutas.Count == 0)
+            {
+                <p class="mb-0">No hay rutas con frecuencias activas.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th scope="col">Ruta activa</th><th scope="col">Días de operación</th><th scope="col" class="text-end">Tarifa por tramo</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Rutas)
+                            {
+                                <tr><td>@r.Texto</td><td>@r.Dias</td><td class="text-end">@r.Tarifa.ToString("N2") USD</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Primera Entrega — Segundo Parcial · Aerolínea VIP</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root {
+    --morado: #6f42c1; --morado-osc: #3d2470; --lavanda: #f6f3fc; --lavanda-2: #e9e2f8;
+    --texto: #1f1d24; --gris: #5f5b66; --borde: #d9d2e9;
+    --ok: #0f5132; --ok-bg: #d1e7dd; --aj: #7a5b00; --aj-bg: #fff3cd; --fa: #41464b; --fa-bg: #e2e3e5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--texto); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1, h2, h3 { color: var(--morado-osc); line-height: 1.2; }
+  h2 { font-size: 15pt; margin: 0 0 6px; padding-bottom: 5px; border-bottom: 2.5px solid var(--morado); }
+  h3 { font-size: 11.5pt; margin: 0; }
+  p { margin: 0 0 7px; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.9pt; background: var(--lavanda); padding: 0 3px; border-radius: 3px; }
+  .salto { break-before: page; }
+  .pendiente { background: #fff3b0; padding: 0 4px; border-radius: 3px; font-weight: 600; }
+
+  /* ---------- Portada ---------- */
+  .portada { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .portada .marca { text-align: center; padding-top: 14mm; }
+  .portada .avion { font-size: 30pt; color: var(--morado); }
+  .portada h1 { font-size: 20pt; margin: 10px 18mm 8px; text-transform: uppercase; letter-spacing: .2px; }
+  .portada .sub { font-size: 14pt; color: var(--morado); font-weight: 600; margin: 0; }
+  .portada .banda { margin: 10mm 0 0; background: var(--morado); color: #fff; text-align: center; padding: 9px; border-radius: 8px; font-weight: 600; letter-spacing: .4px; }
+  .ficha { width: 100%; border-collapse: collapse; margin: 0 0 8mm; font-size: 10.8pt; }
+  .ficha th { text-align: left; width: 34%; color: var(--morado-osc); padding: 7px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  .ficha td { padding: 7px 10px; border-bottom: 1px solid var(--borde); }
+  .ficha .integrantes { margin: 2px 0 0; padding-left: 18px; }
+
+  /* ---------- Introduccion y tablas ---------- */
+  .intro { background: var(--lavanda); border-left: 4px solid var(--morado); padding: 9px 12px; border-radius: 0 6px 6px 0; margin: 8px 0 10px; }
+  table.resumen { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0 4px; }
+  table.resumen th { background: var(--morado-osc); color: #fff; text-align: left; padding: 5px 7px; }
+  table.resumen td { padding: 4.5px 7px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  table.resumen tr:nth-child(even) td { background: #faf8fe; }
+
+  .estado { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1.5px 7px; border-radius: 10px; white-space: nowrap; }
+  .e-ok { background: var(--ok-bg); color: var(--ok); }
+  .e-aj { background: var(--aj-bg); color: var(--aj); }
+  .e-fa { background: var(--fa-bg); color: var(--fa); }
+
+  /* ---------- Tarjetas DP ---------- */
+  .dp { border: 1px solid var(--borde); border-radius: 8px; margin: 0 0 9px; break-inside: avoid; overflow: hidden; }
+  .dp-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--lavanda-2); padding: 6px 11px; }
+  .dp-cab h3 { font-size: 11pt; }
+  .dp-cab .num { color: var(--morado); margin-right: 4px; }
+  .dp-cuerpo { display: grid; grid-template-columns: 27mm 1fr; }
+  .dp-cuerpo .et { font-weight: 700; color: var(--morado-osc); font-size: 8.8pt; padding: 6px 0 6px 11px; border-top: 1px solid var(--borde); }
+  .dp-cuerpo .tx { padding: 6px 11px 6px 6px; border-top: 1px solid var(--borde); font-size: 9.4pt; }
+  .dp-cuerpo .tx p:last-child { margin-bottom: 0; }
+
+  .nota { font-size: 8.6pt; color: var(--gris); }
+  ul.compacta { margin: 2px 0 6px; padding-left: 17px; }
+  ul.compacta li { margin: 1px 0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 3.1 PORTADA ======================= -->
+<section class="portada">
+  <div class="marca">
+    <div class="avion">&#9992;</div>
+    <h1>Desarrollo integral de un sistema web monolítico para la compra, reserva y administración de pasajes de una aerolínea VIP</h1>
+    <p class="sub">Primera Entrega — Segundo Parcial</p>
+    <div class="banda">DOCUMENTACIÓN DEL GRUPO · EVALUACIÓN DE LAS DECISIONES PENDIENTES</div>
+  </div>
+
+  <table class="ficha">
+    <tr><th>Institución:</th><td>Universidad de las Fuerzas Armadas ESPE</td></tr>
+    <tr><th>Carrera:</th><td>TICS</td></tr>
+    <tr><th>Asignatura:</th><td>Desarrollo Web</td></tr>
+    <tr><th>Docente:</th><td>Galarraga</td></tr>
+    <tr><th>Grupo 07:</th><td>Grupo N.º 07
+        <ul class="integrantes">
+          <li>Jose Armando Meza Ramirez</li>
+          <li>Jhonny Saul Remache Gualotuña</li>
+        </ul></td></tr>
+    <tr><th>Lugar:</th><td>Ecuador</td></tr>
+    <tr><th>Fecha:</th><td>27 de noviembre de 2026</td></tr>
+    <tr><th>Repositorio</th><td>Galarraga</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 3.2 DECISIONES PENDIENTES ======================= -->
+<section class="salto">
+  <h2>Decisiones Pendientes del Primer Parcial — evaluación de resultados</h2>
+  <div class="intro">
+    <p>En la primera entrega del primer parcial el grupo propuso quince políticas (DP-01 a DP-15) para un sistema con <b>SQL Server</b>, triggers, vistas y la tabla <code>ParametroPolitica</code>. En este parcial el sistema se reimplementó en <b>ASP.NET Core 9 (MVC)</b> con <b>SQL Server solo para la identidad</b> y <b>MongoDB</b> (<code>AerolineaVIP_MongoBD</code>) para los datos operacionales.</p>
+    <p>La guía original no se rehace. Para cada decisión se documenta: (1) el resumen de la política propuesta, (2) el resultado observado al implementarla —si se cumplió o si fue necesario ajustarla— y (3) su impacto en el diseño y el desarrollo.</p>
+  </div>
+
+  <h3 style="margin:8px 0 3px">Criterio común de adaptación</h3>
+  <p>Las políticas <b>se mantienen</b>; cambia <b>dónde</b> se aplican. La regla del grupo fue no modificar el esquema de las bases de datos: lo que antes resolvía la base de datos ahora lo resuelve el código, siempre con <code>async/await</code> (RT-09).</p>
+  <table class="resumen">
+    <tr><th style="width:42%">Elemento de la versión SQL (primer parcial)</th><th>Sustituto en ASP.NET Core + MongoDB</th></tr>
+    <tr><td>Tabla <code>ParametroPolitica</code> y claves del <code>Web.config</code></td><td>Sección <code>Politicas</code> de <code>appsettings.json</code>, leída con <code>IOptions&lt;PoliticasOptions&gt;</code>.</td></tr>
+    <tr><td>Triggers de vuelo, pago, check-in y tramos</td><td>Validaciones en los servicios de dominio (<code>Services/</code>) antes de cada escritura.</td></tr>
+    <tr><td>Vistas <code>vw_*</code> y <code>usp_GenerarVuelos</code></td><td>Cálculos en servicios y propiedades calculadas; <code>VueloService.GenerarVuelosAsync</code>.</td></tr>
+    <tr><td>Índices únicos filtrados (<code>UX_*</code>)</td><td>Escrituras condicionales atómicas, verificación doble y candado asíncrono por vuelo (<code>CandadoVueloService</code>).</td></tr>
+    <tr><td>Estado nuevo <code>SOLICITUD_CANCELACION</code> y cola de revisiones</td><td>Eliminados: solo se usan los estados del catálogo; la revisión es una consulta calculada.</td></tr>
+  </table>
+
+  <h3 style="margin:10px 0 3px">Resumen de resultados</h3>
+  <table class="resumen">
+    <tr><th style="width:9%">DP</th><th style="width:36%">Decisión</th><th style="width:20%">Resultado</th><th>Componente principal</th></tr>
+    <tr><td>DP-01</td><td>Aeropuerto de Galápagos</td><td><span class="estado e-ok">Se cumplió</span></td><td>Colección <code>aeropuertos</code> (GPS)</td></tr>
+    <tr><td>DP-02</td><td>Asignación de los tres jets</td><td><span class="estado e-ok">Se cumplió</span></td><td><code>VueloService</code>, pantallas 18–19</td></tr>
+    <tr><td>DP-03</td><td>Tiempos de preparación y desplazamiento</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>VueloService</code> + <code>appsettings</code></td></tr>
+    <tr><td>DP-04</td><td>Tarifas y moneda</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>ReservaService</code></td></tr>
+    <tr><td>DP-05</td><td>Impuestos y comprobantes</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>ComprobanteService</code></td></tr>
+    <tr><td>DP-06</td><td>Proveedor de pagos</td><td><span class="estado e-ok">Se cumplió</span></td><td><code>PagoService</code></td></tr>
+    <tr><td>DP-07</td><td>Duración de una reserva pendiente</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>DisponibilidadService</code></td></tr>
+    <tr><td>DP-08</td><td>Cancelaciones y reembolsos</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>CancelacionService</code></td></tr>
+    <tr><td>DP-09</td><td>Comercialización de tramos individuales</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>ItinerarioService</code>, <code>BusquedaService</code></td></tr>
+    <tr><td>DP-10</td><td>Conexión en Guayaquil</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>ItinerarioService</code></td></tr>
+    <tr><td>DP-11</td><td>Configuración física de los asientos</td><td><span class="estado e-ok">Se cumplió</span></td><td><code>aeronaves.asientos[]</code>, mapa de asientos</td></tr>
+    <tr><td>DP-12</td><td>Política de check-in</td><td><span class="estado e-aj">Se cumplió con ajuste</span></td><td><code>CheckInService</code></td></tr>
+    <tr><td>DP-13</td><td>Funciones del counter</td><td><span class="estado e-ok">Se cumplió</span></td><td>Permisos por rol (claims) + <code>AutorizarPermiso</code></td></tr>
+    <tr><td>DP-14</td><td>Recuperación y disponibilidad</td><td><span class="estado e-fa">Fuera de alcance</span></td><td>Fase 6 (Tercer Parcial)</td></tr>
+    <tr><td>DP-15</td><td>Normativa aplicable</td><td><span class="estado e-fa">Fuera de alcance</span></td><td>Proyecto académico</td></tr>
+  </table>
+  <p class="nota">«Se cumplió con ajuste»: la política se mantuvo, pero cambió la forma de aplicarla para no modificar la estructura de la base de datos. Los parámetros (minutos, horas y porcentajes) siguen pendientes de aprobación del docente.</p>
+</section>
+
+<section>
+  <h2 style="margin-top:14px">Evaluación por decisión</h2>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-01</span>Aeropuerto de Galápagos</h3><span class="estado e-ok">Se cumplió</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">La ruta dominical usa un único aeropuerto de Galápagos, con código IATA <b>GPS</b>, mostrado como «Galápagos (GPS)». Solo Administrador o SuperAdmin edita aeropuertos.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió sin cambios. La colección <code>aeropuertos</code> tiene los cuatro aeropuertos (UIO, GYE, MEC y GPS) y el índice único sobre <code>codigoIATA</code> impide duplicados. Con el nuevo CRUD de aeropuertos, editar uno actualiza la copia embebida en <code>rutas</code> y en los vuelos aún no realizados; los vuelos COMPLETADO conservan su instantánea, como pedía la regla RG-02.</div>
+      <div class="et">Impacto</div><div class="tx">Búsqueda (pantallas 1 y 5), itinerarios y comprobantes leen el aeropuerto desde la instantánea del vuelo, sin consultas adicionales.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-02</span>Asignación de los tres jets</h3><span class="estado e-ok">Se cumplió</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Cada vuelo tiene como máximo una aeronave; un vuelo sin aeronave queda PROGRAMADO y <b>no se vende</b>. Solo se asignan aeronaves DISPONIBLE y solo lo hace Administrador o SuperAdmin.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. <code>vuelos.aeronave</code> es nulo cuando no hay asignación, y <code>VueloService</code> rechaza aeronaves NO_DISPONIBLE. En la base de la entrega, 368 de los 415 vuelos están PROGRAMADO sin aeronave y no aparecen en la búsqueda. La pantalla «Consultar conflictos» los lista como «Sin aeronave asignada». Una aeronave con vuelos futuros con pasajeros no puede pasar a NO_DISPONIBLE ni eliminarse.</div>
+      <div class="et">Impacto</div><div class="tx">Al asignar, se escribe en el vuelo una instantánea de la aeronave (matrícula, modelo, capacidad) con el mismo formato que los vuelos existentes. Como las tres aeronaves comparten la cabina de 7 asientos, cambiar de aeronave conserva las asignaciones.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-03</span>Tiempos de preparación y desplazamiento</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Una aeronave ocupa un intervalo desde 30 min antes de la salida hasta 30 min después de la llegada; dos vuelos de la misma aeronave no se superponen y cada vuelo sale del aeropuerto donde terminó el anterior. En SQL lo validaba el trigger <code>trg_Vuelo_Validar</code>.</div>
+      <div class="et">Resultado observado</div><div class="tx">La regla se mantuvo. <b>Ajuste:</b> el trigger se reemplazó por <code>VueloService</code> (<code>ConflictosAeronaveAsync</code>), que calcula los intervalos con <code>fechaOperacion</code> y las horas de la frecuencia, y revisa el mismo día y los días contiguos. Los 30 minutos son los parámetros <code>PreparacionAeronaveMinutos</code> y <code>LiberacionAeronaveMinutos</code> en <code>appsettings.json</code>.</div>
+      <div class="et">Impacto</div><div class="tx">La pantalla 18 incorporó «Consultar conflictos». Las horas se manejan con desfase fijo UTC−5 (Ecuador continental).</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-04</span>Tarifas y moneda</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Moneda única USD; tarifa por pasajero y por tramo tomada de la ruta; el servidor calcula el total y guarda el importe del tramo al reservar, de modo que un cambio posterior de tarifa no afecta reservas hechas.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió: las rutas tienen 450 USD (UIO–GYE y UIO–MEC) y 650 USD (GYE–GPS). <code>ReservaService</code> toma la tarifa de <code>rutas</code>, ignora cualquier importe enviado por el navegador y lo fija en <code>asignaciones.importeTramo</code>. <b>Ajuste:</b> la base guarda los importes como enteros (Int32), así que la aplicación lee y escribe enteros para no mezclar tipos; el formulario de rutas solo acepta dólares enteros.</div>
+      <div class="et">Impacto</div><div class="tx">Pantallas 10 a 13, 16 y 21. Ejemplo verificado con los wireframes: ida a Galápagos para 2 pasajeros = 2 × (450 + 650) = 2 200 USD.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-05</span>Impuestos y comprobantes</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Solo comprobantes académicos: CONFIRMACION, FACTURA (comprobante de venta académico, solo con pago aprobado) y NOTA_CREDITO (reembolso simulado). Sin desglose de impuestos; todos muestran la leyenda académica del emisor.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. Los comprobantes se embeben en <code>compras.comprobantes[]</code> con numeración <code>CNF-</code>, <code>ACAD-</code> y <code>NC-ACAD-</code>. En la base hay 11 confirmaciones, 10 comprobantes de venta y 1 nota de crédito. <b>Ajuste:</b> en SQL el emisor se actualizaba con un script; ahora <code>datosEmisor</code> se lee tal como está, con la identificación «PENDIENTE DE DEFINICIÓN (DP-05)».</div>
+      <div class="et">Impacto</div><div class="tx">La pantalla 16 permite imprimir o guardar como PDF desde el navegador. Un cliente solo ve los comprobantes de sus propias reservas.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-06</span>Proveedor de pagos</h3><span class="estado e-ok">Se cumplió</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Pago simulado y determinista: se rechaza si el número termina en <code>0000</code> y se aprueba en los demás casos. Nunca se guardan el número completo, el vencimiento ni el CVV.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. <code>PagoService</code> registra cada intento en <code>compras.pagos[]</code> con los últimos cuatro dígitos y <code>esSimulado = true</code>. La aprobación usa una escritura condicionada a <code>estado = PENDIENTE</code> y una clave de idempotencia, lo que evita pagos duplicados. En la base: 9 pagos aprobados, 2 rechazados y 1 reversado. Las marcas de tarjeta y los métodos de pago se validan contra <code>catalogos</code>; ahora se administran desde el CRUD de catálogos.</div>
+      <div class="et">Impacto</div><div class="tx">Con un pago aprobado, la compra pasa a PAGADA y la reserva y sus asignaciones a CONFIRMADA (pantallas 11, 12 y 21).</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-07</span>Duración de una reserva pendiente</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Una reserva sin pago retiene sus asientos 30 minutos (sin pasar de la salida). Al vencer pasa a EXPIRADA y sus asientos a LIBERADA.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. <b>Ajuste:</b> sin tareas en segundo plano, la expiración se aplica <b>al consultar</b>: <code>DisponibilidadService.ExpirarReservasVencidasAsync</code> se ejecuta antes de buscar disponibilidad, pagar, cancelar y hacer check-in. En la base hay 3 reservas EXPIRADA y 4 asignaciones LIBERADA. Las reservas históricas con 24 h de retención no se modificaron; los 30 min aplican a reservas nuevas.</div>
+      <div class="et">Impacto</div><div class="tx">El inventario de 7 asientos no queda bloqueado por reservas abandonadas. El valor es el parámetro <code>ReservaRetencionMinutos</code>.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-08</span>Cancelaciones y reembolsos</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Se cancela la reserva completa y con confirmación. Una reserva PENDIENTE se cancela sin penalización. Una CONFIRMADA se cancela hasta 24 h antes, con reembolso del 100 % (más de 48 h) o del 50 % (entre 24 y 48 h), pago REVERSADO y NOTA_CREDITO. No se cancela con check-in hecho.</div>
+      <div class="et">Resultado observado</div><div class="tx">Los plazos y porcentajes se mantuvieron. <b>Ajuste importante:</b> se eliminó el estado <code>SOLICITUD_CANCELACION</code> y su migración, y la cancelación se <b>ejecuta</b> directamente con los estados existentes. Como la base guarda enteros, el reembolso se redondea al dólar, y el monto se informa al usuario y en el log porque el comprobante no tiene campo de importe. En la base hay 1 reserva cancelada con su pago reversado y su nota de crédito.</div>
+      <div class="et">Impacto</div><div class="tx"><code>CancelacionService</code> escribe en orden compra → asignaciones → reserva, con compensación. Los asientos liberados vuelven a verse verdes en el mapa (pantallas 7, 8, 13, 14 y 16).</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-09</span>Comercialización de tramos individuales</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Los vuelos directos se venden por separado; Galápagos se vende solo como itinerario. La reserva exige asiento libre en todos los tramos o falla completa.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. <b>Ajuste:</b> cada itinerario dominical guarda los <b>cuatro</b> tramos (ida y regreso) en un solo documento, así que la aplicación ofrece dos productos derivados sin crear documentos nuevos: ida (tramos 1–2) y regreso (tramos 3–4). Los vuelos de un itinerario activo con escala no se ofrecen como tramos sueltos. El CRUD de itinerarios además impide que un vuelo pertenezca a dos itinerarios activos.</div>
+      <div class="et">Impacto</div><div class="tx"><code>ItinerarioService</code> y <code>BusquedaService</code> (pantallas 5, 6, 8, 10 y 12). La reserva de varios tramos toma el candado de todos los vuelos en orden fijo para evitar interbloqueos.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-10</span>Conexión en Guayaquil</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Una conexión es válida si los tramos son consecutivos y del mismo día, el destino de uno es el origen del siguiente y hay al menos 60 minutos entre llegada y salida.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió: los horarios reales (10:00 → 11:00 y 17:00 → 18:00) cumplen justo el mínimo. <b>Ajuste:</b> el trigger <code>trg_TramoItinerario_Validar</code> pasó a <code>ItinerarioService.ValidarConexiones</code>, que se usa en la búsqueda y en el CRUD de itinerarios. La «cola de revisión» de SQL (una tabla nueva) se reemplazó por una consulta: reservas activas con algún vuelo CANCELADO.</div>
+      <div class="et">Impacto</div><div class="tx">Un itinerario con un tramo cancelado no se vende (RG-25), y su detalle muestra el motivo. El mínimo es el parámetro <code>ConexionMinimaMinutos</code>.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-11</span>Configuración física de los asientos</h3><span class="estado e-ok">Se cumplió</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Siete asientos del Phenom 300E: 1D, 2D, 2I, 3D, 3I, 4D y 4I (no existe 1I, que es la puerta). Color por estado: verde disponible, morado reservado y rojo ocupado, siempre con texto además del color.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió sin cambios: los siete códigos están en <code>aeronaves.asientos[]</code> y el servidor calcula el color desde <code>catalogos.estadoVisual</code>. Toda aeronave nueva creada desde el CRUD recibe la misma cabina de 7 asientos (RT-01), y el cambio de asiento solo admite asientos que existen y están libres.</div>
+      <div class="et">Impacto</div><div class="tx">Pantallas 7, 8 y 19 (mapa de asientos compartido <code>_MapaAsientos</code>).</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-12</span>Política de check-in</h3><span class="estado e-aj">Se cumplió con ajuste</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">El check-in abre 24 h antes y cierra 60 min antes de la salida; solo para asientos CONFIRMADA de una reserva CONFIRMADA, validando el código de reserva y el documento del pasajero; uno solo por asignación.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió. <b>Ajuste:</b> el trigger y el índice <code>UX_CheckIn_Vigente</code> se reemplazaron por <code>CheckInService</code>, que guarda el check-in embebido en la asignación con una escritura condicionada a <code>checkIn = null</code> (atómica, sin duplicados). En la base hay 37 check-ins registrados. En itinerarios, la ventana se calcula con el primer tramo.</div>
+      <div class="et">Impacto</div><div class="tx">Pantallas 13, 15 y 16. Una asignación con check-in ya no permite cancelar la reserva ni cambiar el asiento.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-13</span>Funciones del counter</h3><span class="estado e-ok">Se cumplió</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">El Counter consulta vuelos, crea reservas, registra pasajeros, paga en nombre del cliente, cancela solo reservas PENDIENTE, registra check-in y ve comprobantes. No administra usuarios, roles, vuelos ni aeronaves.</div>
+      <div class="et">Resultado observado</div><div class="tx">Se cumplió con permisos por rol guardados como claims (<code>Permission</code>) en Identity y el filtro <code>[AutorizarPermiso]</code>, que valida en el servidor cada acción. <code>CancelacionService</code> limita al Counter a reservas PENDIENTE. Las pantallas administrativas exigen la política <code>SoloAdministrativos</code>, y la gestión de roles y permisos (MOD-11) es solo del SuperAdmin.</div>
+      <div class="et">Impacto</div><div class="tx">Los permisos iniciales se crean por código y el SuperAdmin los ajusta desde la matriz de permisos, sin tocar el código (mínimo privilegio).</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-14</span>Recuperación y disponibilidad</h3><span class="estado e-fa">Fuera de alcance</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">Respaldo y recuperación del sistema; corresponde a la Fase 6 (Tercer Parcial).</div>
+      <div class="et">Resultado observado</div><div class="tx">No se implementa en este parcial, como indican las instrucciones. Se actualizó el alcance: ahora hay que respaldar <b>juntas</b> dos bases, <code>AerolineaCore_Identity</code> (SQL Server) y <code>AerolineaVIP_MongoBD</code> (MongoDB), porque <code>reservas.usuarioId</code> referencia a <code>AspNetUsers</code> sin clave foránea.</div>
+      <div class="et">Impacto</div><div class="tx">Los scripts de la carpeta <code>database/</code> permiten reconstruir ambas bases. Por la misma razón, no se puede eliminar un usuario que tiene reservas.</div>
+    </div>
+  </div>
+
+  <div class="dp">
+    <div class="dp-cab"><h3><span class="num">DP-15</span>Normativa aplicable</h3><span class="estado e-fa">Fuera de alcance</span></div>
+    <div class="dp-cuerpo">
+      <div class="et">Política propuesta</div><div class="tx">El sistema opera solo como proyecto académico, sin controles regulatorios aeronáuticos ni tributarios.</div>
+      <div class="et">Resultado observado</div><div class="tx">Sin cambios. Los pagos son simulados y los comprobantes llevan la leyenda «Comprobante académico de una operación simulada. No constituye factura tributaria ni documento autorizado».</div>
+      <div class="et">Impacto</div><div class="tx">Ninguno adicional en este parcial.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ANEXO ======================= -->
+<section class="salto">
+  <h2>Anexo A. Ubicación de los entregables del archivo ZIP</h2>
+  <p>Referencia rápida de dónde se encuentra cada punto de la sección 4 de las instrucciones dentro del proyecto <code>MoldeMVC_Core</code>.</p>
+  <table class="resumen">
+    <tr><th style="width:8%">#</th><th style="width:34%">Entregable</th><th>Dónde está</th></tr>
+    <tr><td>1</td><td>Página de inicio de la aerolínea</td><td><code>Views/Home/Index.cshtml</code> (pantalla 1, búsqueda de vuelos).</td></tr>
+    <tr><td>2–6</td><td>Superusuario, administrador, roles, usuarios iniciales y asignación de roles por código</td><td><code>Roles/RolesUsuarios.cs</code>, invocado en <code>Program.cs</code> después de aplicar las migraciones. Roles: SuperAdmin, Administrador, Counter y Pasajero.</td></tr>
+    <tr><td>7</td><td>CRUD de las tablas administrables con el layout general</td><td>Vuelos, Itinerarios, Aeronaves, Asignaciones, Rutas (con frecuencias), Aeropuertos, Pasajeros, Catálogos, Usuarios y Roles. Las asignaciones nuevas nacen del proceso de reserva.</td></tr>
+    <tr><td>8</td><td>Inicio de sesión con usuario y contraseña</td><td><code>Areas/Identity/Pages/Account/Login</code>.</td></tr>
+    <tr><td>9</td><td>Registro con usuario, correo, contraseña y selección de rol</td><td><code>Account/Register</code>. Solo ofrece roles públicos (Pasajero) y el servidor rechaza cualquier rol elevado; las cuentas de personal las crea el SuperAdmin.</td></tr>
+    <tr><td>10–11</td><td>21 interfaces y mapa de navegación</td><td>Controladores y vistas de las pantallas 1–21; menú del layout y navegación administrativa (<code>_NavAdmin</code>).</td></tr>
+    <tr><td>12</td><td>Dos bases de datos</td><td><code>database/Core_AerolineaVipIdentity.sql</code> (SQL Server, identidad) y <code>database/Init_MongoDB_AerolineaVIP.js</code> (MongoDB, 11 colecciones con índices y datos).</td></tr>
+    <tr><td>13</td><td>Login federado (MOD-13)</td><td>Cuenta Microsoft (Entra ID) en <code>Program.cs</code>. El secreto se guarda en User Secrets, no en el repositorio. El primer ingreso recibe el rol Pasajero.</td></tr>
+    <tr><td>14</td><td>Dashboard (MOD-12, pantalla 17)</td><td><code>Views/Admin/Index.cshtml</code>: accesos funcionales a todos los módulos según los permisos del rol.</td></tr>
+    <tr><td>15</td><td>Gestión de roles (MOD-11)</td><td><code>RolesController</code> y <code>PermisosController</code> (solo SuperAdmin).</td></tr>
+    <tr><td>16</td><td>async/await en todas las operaciones (RT&#8209;09)</td><td>Controladores, servicios, inicialización y migración (<code>MigrateAsync</code>) son asíncronos.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

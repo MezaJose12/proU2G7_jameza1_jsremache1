@@ -1,0 +1,67 @@
+@model List<MoldeMVC_Core.Controllers.AsignacionesController.AsignacionFila>
+@{
+    ViewData["Title"] = "Asignaciones";
+    var estados = ViewBag.Estados as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    var estado = ViewBag.Estado as string;
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Administración</p>
+    <h1 class="h2 fw-bold mb-0">Asignaciones de asientos</h1>
+    <p class="text-secondary mb-0">Cada fila es un pasajero en un vuelo. Las asignaciones nuevas se crean al reservar; aquí se consultan, se cambia el asiento o se eliminan las que ya no ocupan asiento.</p>
+</header>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nueva asignación (reservar)</a>
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <label class="visually-hidden" for="reserva">Código de reserva</label>
+        <input id="reserva" name="reserva" value="@ViewBag.Reserva" class="form-control" placeholder="Código de reserva" style="max-width:12rem" />
+        <label class="visually-hidden" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select" style="max-width:12rem">
+            <option value="">Todos los estados</option>
+            @foreach (var e in estados)
+            {
+                <option value="@e.Value" selected="@(e.Value == estado)">@e.Text</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </form>
+</div>
+
+<div class="table-responsive card shadow-sm mb-4">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Reserva</th><th>Pasajero</th><th>Vuelo</th><th>Asiento</th><th>Importe</th><th>Estado</th><th>Check-in</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="8" class="text-muted">No hay asignaciones que coincidan con el filtro.</td></tr>
+            }
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@f.ReservaTexto</td>
+                    <td>@f.PasajeroTexto</td>
+                    <td class="small">@f.VueloTexto</td>
+                    <td>@f.AsientoTexto</td>
+                    <td>@f.ImporteTexto</td>
+                    <td><span class="estado estado-@f.Asignacion.estado">@f.Asignacion.estado</span></td>
+                    <td>@(f.Asignacion.checkIn == null ? "—" : f.Asignacion.checkIn.estado)</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@f.Asignacion._id">Detalle</a>
+                        @if (f.PuedeCambiarAsiento)
+                        {
+                            <span> | </span><a asp-action="Edit" asp-route-id="@f.Asignacion._id">Cambiar asiento</a>
+                        }
+                        @if (f.PuedeEliminar)
+                        {
+                            <span> | </span><a asp-action="Delete" asp-route-id="@f.Asignacion._id">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="small text-secondary">Se muestran las 300 asignaciones más recientes que coinciden con el filtro.</p>

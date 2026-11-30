@@ -1,0 +1,179 @@
+@model PasajerosReservaForm
+@{
+    ViewData["Title"] = "Confirmar reserva";
+    ViewData["PasoCompra"] = 5;
+    var p = Model.Producto!;
+    var importePorPasajero = p.PrecioPorPasajero;
+}
+
+@* Pantalla 10 - Reserva de pasajes (confirmar la solicitud) *@
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <header class="mb-4">
+                <p class="text-uppercase text-primary fw-semibold small mb-1">Compra de pasajes</p>
+                <h1 class="h2 fw-bold">Confirma tu reserva</h1>
+                <p class="text-secondary mb-0">Revisa los tramos, pasajeros y asientos antes de continuar.</p>
+            </header>
+
+            <form asp-action="Confirmar" method="post" id="confirmarReservaForm">
+                <input type="hidden" asp-for="Clave" />
+                @for (var i = 0; i < Model.Pasajeros.Count; i++)
+                {
+                    <input type="hidden" asp-for="Pasajeros[i].Asientos" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.TipoDocumento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.NumeroDocumento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Nombres" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Apellidos" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.FechaNacimiento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Correo" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Telefono" />
+                }
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <section class="card shadow-sm mb-4" aria-labelledby="itinerario-title">
+                    <div class="card-header bg-white">
+                        <h2 id="itinerario-title" class="h5 mb-0">Itinerario</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <caption class="visually-hidden">Tramos incluidos en la reserva</caption>
+                            <thead>
+                                <tr><th scope="col">Tramo</th><th scope="col">Vuelo</th><th scope="col">Ruta</th><th scope="col">Fecha</th><th scope="col">Horario</th></tr>
+                            </thead>
+                            <tbody>
+                                @for (var t = 0; t < p.Tramos.Count; t++)
+                                {
+                                    var tramo = p.Tramos[t];
+                                    <tr>
+                                        <th scope="row">@(t + 1)</th>
+                                        <td>@tramo.CodigoVuelo</td>
+                                        <td>@tramo.ruta.origen.localidad -> @tramo.ruta.destino.localidad</td>
+                                        <td>@tramo.FechaTexto</td>
+                                        <td>@tramo.HorarioTexto</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card shadow-sm mb-4" aria-labelledby="pasajeros-title">
+                    <div class="card-header bg-white">
+                        <h2 id="pasajeros-title" class="h5 mb-0">Pasajeros y asientos</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <caption class="visually-hidden">Pasajeros, documentos, asientos por tramo e importe estimado</caption>
+                            <thead>
+                                <tr><th scope="col">Pasajero</th><th scope="col">Documento</th><th scope="col">Asientos por tramo</th><th scope="col" class="text-end">Importe estimado</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pas in Model.Pasajeros)
+                                {
+                                    var asientos = pas.Asientos.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                                    <tr>
+                                        <th scope="row">@pas.Datos.Nombres @pas.Datos.Apellidos</th>
+                                        <td>@pas.Datos.TipoDocumento @pas.Datos.NumeroDocumento</td>
+                                        <td>
+                                            @if (asientos.Length > 0)
+                                            {
+                                                for (var i = 0; i < asientos.Length; i++)
+                                                {
+                                                    <span class="badge text-bg-light border me-1 mb-1">Tramo @(i + 1): #@asientos[i]</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-secondary">Sin asientos asignados</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">@importePorPasajero.ToString("N2") USD</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-light">
+                                    <th scope="row" colspan="3" class="text-end">Total estimado</th>
+                                    <td class="text-end fw-bold">@Model.Total.ToString("N2") USD</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card border-primary-subtle mb-4" aria-labelledby="condiciones-title">
+                    <div class="card-body">
+                        <h2 id="condiciones-title" class="h5">Condiciones de la reserva</h2>
+                        <div class="border rounded bg-light p-3 mb-3" tabindex="0" aria-label="Condiciones de reserva">
+                            <p class="mb-0">La reserva queda pendiente de pago hasta por 30 minutos o hasta la salida del vuelo, lo que ocurra primero. Si vence el plazo, los asientos se liberan y debes iniciar una nueva reserva.</p>
+                        </div>
+                        @if (Model.EsCounter)
+                        {
+                            <div class="mb-3">
+                                <label asp-for="UsuarioClienteId" class="form-label">Cliente titular <span class="text-danger">*</span></label>
+                                <select asp-for="UsuarioClienteId" asp-items="Model.Clientes" class="form-select">
+                                    <option value="">Seleccione el cliente</option>
+                                </select>
+                                <span asp-validation-for="UsuarioClienteId" class="text-danger small"></span>
+                            </div>
+                        }
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="AceptaCondiciones" required aria-describedby="condiciones-error" />
+                            <label class="form-check-label" for="AceptaCondiciones">Acepto las condiciones de la reserva</label>
+                            <span id="condiciones-error" class="d-block text-danger small" role="alert"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                    <button type="submit" form="volverForm" class="btn btn-outline-secondary" formnovalidate>Volver a modificar</button>
+                    <button type="submit" class="btn btn-primary">Confirmar reserva y continuar al pago</button>
+                </div>
+            </form>
+
+            @* "Volver a modificar" reenvia los datos a la pantalla 9 sin validarlos *@
+            <form asp-action="Pasajeros" method="post" id="volverForm" class="d-none">
+                <input type="hidden" asp-for="Clave" />
+                @for (var i = 0; i < Model.Pasajeros.Count; i++)
+                {
+                    <input type="hidden" asp-for="Pasajeros[i].Asientos" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.TipoDocumento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.NumeroDocumento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Nombres" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Apellidos" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.FechaNacimiento" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Correo" />
+                    <input type="hidden" asp-for="Pasajeros[i].Datos.Telefono" />
+                }
+                <input type="hidden" name="volver" value="true" />
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Evita doble envio y exige aceptar las condiciones antes de registrar la reserva
+        (function () {
+            var form = document.getElementById("confirmarReservaForm");
+            var acepta = document.getElementById("AceptaCondiciones");
+            var error = document.getElementById("condiciones-error");
+            form.addEventListener("submit", function (event) {
+                if (event.submitter && event.submitter.getAttribute("form") === "volverForm") return;
+                if (!acepta.checked) {
+                    event.preventDefault();
+                    error.textContent = "Debe aceptar las condiciones de la reserva.";
+                    acepta.focus();
+                    return;
+                }
+                if (form.dataset.enviando === "true") { event.preventDefault(); return; }
+                form.dataset.enviando = "true";
+                if (event.submitter) {
+                    event.submitter.disabled = true;
+                    event.submitter.textContent = "Validando reserva...";
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,57 @@
+@using MoldeMVC_Core.Models
+@model ItinerarioForm
+@{
+    var vuelos = ViewBag.Vuelos as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    var conPasajeros = (bool)(ViewBag.ConPasajeros ?? false);
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<input type="hidden" asp-for="_id" />
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-5">
+        <label asp-for="referencia" class="form-label"></label>
+        <input asp-for="referencia" class="form-control text-uppercase" placeholder="IT-20261213" />
+        <span asp-validation-for="referencia" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-7">
+        <label asp-for="estado" class="form-label"></label>
+        <select asp-for="estado" class="form-select">
+            <option value="@EstadosItinerario.Activo">Activo (se vende)</option>
+            <option value="@EstadosItinerario.Inactivo">Inactivo (no se vende)</option>
+        </select>
+        <span asp-validation-for="estado" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="nombre" class="form-label"></label>
+        <input asp-for="nombre" class="form-control" placeholder="Quito – Galápagos – Quito · 13/12/2026" />
+        <span asp-validation-for="nombre" class="text-danger small"></span>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-secondary mb-1">Tramos en orden</h2>
+<p class="form-text mt-0">Del mismo día, cada tramo sale del aeropuerto donde llega el anterior y con al menos 60 minutos de conexión (DP-10). Deje vacíos los tramos que no use.</p>
+@if (conPasajeros)
+{
+    <div class="alert alert-info small" role="status">El itinerario ya tiene pasajeros: los tramos no se pueden cambiar.</div>
+    @for (var i = 0; i < Model.tramos.Count; i++)
+    {
+        <input type="hidden" name="tramos[@i]" value="@Model.tramos[i]" />
+    }
+}
+<div class="row g-3">
+    @for (var i = 0; i < Model.tramos.Count; i++)
+    {
+        <div class="col-12">
+            <label class="form-label" for="tramo_@i">Tramo @(i + 1)@(i == 0 ? " *" : "")</label>
+            <select id="tramo_@i" name="tramos[@i]" class="form-select" disabled="@conPasajeros">
+                <option value="">-- Sin tramo --</option>
+                @foreach (var v in vuelos)
+                {
+                    <option value="@v.Value" selected="@(v.Value == Model.tramos[i])">@v.Text</option>
+                }
+            </select>
+        </div>
+    }
+</div>
+<span asp-validation-for="tramos" class="text-danger small"></span>

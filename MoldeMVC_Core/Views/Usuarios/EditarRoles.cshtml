@@ -1,0 +1,32 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityUser
+@{
+    ViewData["Title"] = "Asignar roles";
+    var disponibles = ViewBag.RolesDisponibles as List<string> ?? new List<string>();
+    var asignados = ViewBag.RolesAsignados as IList<string> ?? new List<string>();
+}
+<div class="container mt-4" style="max-width:600px">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 20 - Gestión operativa</p>
+        <h1 class="h2 fw-bold mb-0">Asignar roles</h1>
+    </header>
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">Usuario: @Model.UserName</div>
+        <div class="card-body">
+            <p><strong>Correo:</strong> @Model.Email</p>
+            <form asp-action="EditarRoles" method="post">
+                <input type="hidden" name="usuarioId" value="@Model.Id" />
+                @foreach (var rol in disponibles)
+                {
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="rolesSeleccionados"
+                               value="@rol" id="rol_@rol" checked="@asignados.Contains(rol)" />
+                        <label class="form-check-label" for="rol_@rol">@rol</label>
+                    </div>
+                }
+                <button class="btn btn-primary mt-2">Guardar cambios</button>
+                <a asp-action="Index" class="btn btn-secondary mt-2">Volver</a>
+            </form>
+        </div>
+    </div>
+</div>
+

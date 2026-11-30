@@ -1,0 +1,70 @@
+﻿@inject MoldeMVC_Core.Services.ServicioPermisos Permisos
+@using MoldeMVC_Core.Roles
+@{
+    ViewData["Title"] = "Administración";
+    var conteo = ViewBag.UsuariosPorRol as Dictionary<string, int> ?? new();
+    bool esSuper = User.IsInRole(NombresRol.SuperAdmin);
+
+    // Accesos a las pantallas 18 a 21 (y consultas de apoyo), segun el permiso "Ver" de cada modulo
+    var accesos = new List<(string Modulo, string Titulo, string Pantalla, string Descripcion, string Controlador, string Accion)>
+    {
+        ("Vuelos", "Vuelos", "Pantalla 18", "Programe vuelos, asigne aeronaves y revise conflictos de horario.", "Vuelos", "Index"),
+        ("Itinerarios", "Itinerarios y tramos", "Pantalla 18", "Arme viajes de varios tramos con conexión mínima de 60 minutos.", "Itinerarios", "Index"),
+        ("Aeronaves", "Aeronaves", "Pantalla 19", "Registre la flota, consulte su mapa de asientos y su estado operativo.", "Aeronaves", "Index"),
+        ("Asignaciones", "Asignaciones de asientos", "Pantalla 19", "Consulte quién ocupa cada asiento y cambie asientos vigentes.", "Asignaciones", "Index"),
+        ("Rutas", "Rutas y frecuencias", "Pantalla 18", "Cree rutas, tarifas y los días y horarios en que operan.", "Rutas", "Index"),
+        ("Aeropuertos", "Aeropuertos", "Pantalla 18", "Registre los aeropuertos que se usan en las rutas.", "Aeropuertos", "Index"),
+        ("Reservas", "Reservas", "Pantalla 20", "Consulte y gestione las reservas de todos los clientes.", "Reservas", "MisReservas"),
+        ("Pasajeros", "Pasajeros", "Pantalla 20", "Registre y actualice los datos de las personas que viajan.", "Pasajeros", "Index"),
+        ("Usuarios", "Usuarios", "Pantalla 20", "Gestione las cuentas y asigne roles de acceso.", "Usuarios", "Index"),
+        ("Catalogos", "Catálogos", "Pantalla 20", "Estados, marcas de tarjeta y métodos de pago del sistema.", "Catalogos", "Index"),
+        ("Compras", "Consultas y reportes", "Pantalla 21", "Revise la ocupación por vuelo y la actividad comercial; puede imprimir el reporte.", "Reportes", "Index"),
+        ("Rutas", "Consultas de colecciones", "Consulta", "Listados de reservas y compras de todos los clientes.", "Colecciones", "Index")
+    };
+}
+
+@* Pantalla 17 - Panel del administrador (pagina de accesos a los modulos) *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 17 - Administración</p>
+        <h1 class="h2 fw-bold">Administración</h1>
+        <p class="text-secondary mb-0">Seleccione un módulo. Solo se muestran los módulos autorizados para su rol.</p>
+    </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Usuarios totales</span><strong class="d-block fs-3">@ViewBag.TotalUsuarios</strong></div></div></div>
+        @foreach (var kv in conteo)
+        {
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">@kv.Key</span><strong class="d-block fs-3">@kv.Value</strong></div></div></div>
+        }
+    </div>
+
+    <div class="row g-3">
+        @foreach (var a in accesos)
+        {
+            if (!await Permisos.TienePermisoAsync(User, a.Modulo, "Ver")) { continue; }
+            <div class="col-12 col-md-6">
+                <a class="card h-100 shadow-sm text-decoration-none" asp-controller="@a.Controlador" asp-action="@a.Accion">
+                    <div class="card-body">
+                        <h2 class="h5">@a.Titulo <span class="badge text-bg-light">@a.Pantalla</span></h2>
+                        <p class="text-secondary mb-0">@a.Descripcion</p>
+                    </div>
+                </a>
+            </div>
+        }
+
+        @if (esSuper)
+        {
+            <div class="col-12 col-md-6">
+                <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Roles" asp-action="Index">
+                    <div class="card-body"><h2 class="h5">Gestión de roles <span class="badge text-bg-light">MOD-11</span></h2><p class="text-secondary mb-0">Cree, edite y elimine roles del sistema.</p></div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6">
+                <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Permisos" asp-action="Listar">
+                    <div class="card-body"><h2 class="h5">Permisos por rol <span class="badge text-bg-light">MOD-11</span></h2><p class="text-secondary mb-0">Consulte y configure la matriz de permisos.</p></div>
+                </a>
+            </div>
+        }
+    </div>
+</div>

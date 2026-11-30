@@ -1,0 +1,64 @@
+@model MoldeMVC_Core.Models.UsuarioForm
+@{
+    ViewData["Title"] = "Nuevo usuario";
+    var roles = ViewBag.RolesDisponibles as List<string> ?? new();
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 20 - Gestión operativa</p>
+    <h1 class="h2 fw-bold mb-0">Nuevo usuario</h1>
+    <p class="text-secondary mb-0">Solo el SuperAdmin crea cuentas de personal (Counter, Administrador o SuperAdmin).</p>
+</header>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                    <h2 class="h6 text-uppercase text-secondary mb-2">Datos de acceso</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label asp-for="UserName" class="form-label"></label>
+                            <input asp-for="UserName" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" type="email" autocomplete="off" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                            <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula y número.</div>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 text-uppercase text-secondary mb-2">Roles</h2>
+                    <div class="d-flex flex-wrap gap-3 mb-1">
+                        @foreach (var r in roles)
+                        {
+                            var idCheck = "rol_" + r;
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="Roles" value="@r" id="@idCheck" checked="@Model.Roles.Contains(r)" />
+                                <label class="form-check-label" for="@idCheck">@r</label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="Roles" class="text-danger small"></span>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Crear usuario</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

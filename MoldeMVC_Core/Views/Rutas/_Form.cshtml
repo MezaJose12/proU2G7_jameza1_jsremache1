@@ -1,0 +1,45 @@
+@model MoldeMVC_Core.Models.RutaForm
+@{
+    var aeropuertos = ViewBag.Aeropuertos as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    var bloqueada = (bool)(ViewBag.TieneVuelos ?? false);
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<input type="hidden" asp-for="_id" />
+@if (bloqueada)
+{
+    <div class="alert alert-info small" role="status">Esta ruta ya tiene vuelos: el origen y el destino no se pueden cambiar.</div>
+    <input type="hidden" asp-for="origenId" />
+    <input type="hidden" asp-for="destinoId" />
+}
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="origenId" class="form-label"></label>
+        <select asp-for="origenId" asp-items="aeropuertos" class="form-select" disabled="@bloqueada">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="origenId" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="destinoId" class="form-label"></label>
+        <select asp-for="destinoId" asp-items="aeropuertos" class="form-select" disabled="@bloqueada">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="destinoId" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="tarifaReferencial" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="tarifaReferencial" class="form-control" type="number" min="1" step="1" />
+        </div>
+        <span asp-validation-for="tarifaReferencial" class="text-danger small"></span>
+        <div class="form-text">Por pasajero y por tramo, en dólares enteros (DP-04).</div>
+    </div>
+    <div class="col-sm-6 d-flex align-items-center">
+        <div class="form-check form-switch">
+            <input asp-for="activa" class="form-check-input" role="switch" />
+            <label asp-for="activa" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

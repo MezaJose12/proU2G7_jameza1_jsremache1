@@ -1,0 +1,109 @@
+@model ReservaDetalle
+@using MoldeMVC_Core.Roles
+@{
+    ViewData["Title"] = "Gestionar reserva";
+    var c = Model.Cancelacion;
+    var esPersonal = User.IsInRole(NombresRol.Counter) || User.IsInRole(NombresRol.Administrador) || User.IsInRole(NombresRol.SuperAdmin);
+    var vuelos = Model.Asignaciones.Where(a => a.Vuelo != null).Select(a => a.Vuelo!).GroupBy(v => v._id).Select(g => g.First()).ToList();
+    var ruta = vuelos.Count == 0 ? "—" : vuelos[0].ruta.origen.localidad + " -> " + vuelos[^1].ruta.destino.localidad;
+    var pasajeros = Model.Asignaciones.Select(a => a.Asignacion.pasajeroId).Distinct().Count();
+}
+
+@* Pantalla 14 - Gestion de reservas y cancelaciones (DP-08) *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 14 - Gestión de reserva</p>
+        <h1 class="h2 fw-bold">Gestionar reserva</h1>
+    </header>
+
+    <div class="alert alert-info" role="status">
+        Una reserva pendiente se cancela sin penalización. Una compra pagada se cancela completa con al menos 24 horas antes del primer tramo:
+        con más de 48 horas, 100 % de reembolso; entre 24 y 48 horas, 50 %. No se cancela con check-in realizado.
+    </div>
+    @if (c != null)
+    {
+        <div class="alert @(c.Permitida ? "alert-warning" : "alert-secondary")" role="status">@c.Motivo</div>
+    }
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">@Model.Reserva.CodigoTexto</h2></div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-4">Ruta</dt><dd class="col-sm-8">@ruta</dd>
+                <dt class="col-sm-4">Fecha de viaje</dt><dd class="col-sm-8">@(vuelos.Count == 0 ? "-" : vuelos[0].FechaTexto)</dd>
+                <dt class="col-sm-4">Pasajeros</dt><dd class="col-sm-8">@pasajeros</dd>
+                <dt class="col-sm-4">Estado</dt><dd class="col-sm-8">@Model.Reserva.estado</dd>
+                <dt class="col-sm-4">Compra</dt><dd class="col-sm-8">@(Model.Compra?.estado ?? "Sin compra")</dd>
+                @if (Model.Reserva.estado == EstadosReserva.Pendiente && Model.Reserva.fechaExpiracion != null)
+                {
+                    <dt class="col-sm-4">Retenida hasta</dt><dd class="col-sm-8">@Model.Reserva.ExpiraTexto</dd>
+                }
+            </dl>
+            @if (Model.Asignaciones.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th scope="col">Vuelo</th><th scope="col">Ruta</th><th scope="col">Fecha</th><th scope="col">Pasajero</th><th scope="col">Asiento</th><th scope="col">Check-in</th><th scope="col" class="text-end">Importe</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in Model.Asignaciones)
+                            {
+                                <tr>
+                                    <td>@a.Vuelo?.CodigoVuelo</td>
+                                    <td>@a.Vuelo?.RutaTexto</td>
+                                    <td>@a.Vuelo?.FechaTexto</td>
+                                    <td>@a.Pasajero?.NombreCompleto</td>
+                                    <td>@a.CodigoAsiento</td>
+                                    <td>@(a.Asignacion.checkIn?.estado ?? "Pendiente")</td>
+                                    <td class="text-end">@a.Asignacion.importeTramo.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (Model.Compra?.pagos.Count > 0)
+    {
+        <section class="card shadow-sm mb-4">
+            <div class="card-header bg-white"><h2 class="h5 mb-0">Intentos de pago (simulados)</h2></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th scope="col">Código</th><th scope="col">Fecha</th><th scope="col">Tarjeta</th><th scope="col">Estado</th><th scope="col">Resultado</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Compra.pagos)
+                        {
+                            <tr>
+                                <td>@p.codigoOperacion</td>
+                                <td>@p.fechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.marcaTarjeta **** @p.ultimosCuatroDigitos</td>
+                                <td>@p.estado</td>
+                                <td>@p.mensajeResultado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="MisReservas" class="btn btn-outline-secondary">@(esPersonal ? "Volver a reservas" : "Volver a mis reservas")</a>
+        @if (Model.PuedePagar)
+        {
+            <a asp-action="Pagar" asp-route-id="@Model.Reserva._id" class="btn btn-primary">Pagar ahora</a>
+        }
+        <a asp-controller="Comprobantes" asp-action="Index" class="btn btn-outline-primary">Ver comprobantes</a>
+        @if (c?.Permitida == true)
+        {
+            <form asp-action="Cancelar" asp-route-id="@Model.Reserva._id" method="post"
+                  onsubmit="return confirm('¿Deseas continuar con esta operación?');">
+                <input type="hidden" name="confirmo" value="true" />
+                <button type="submit" class="btn btn-outline-danger">
+                    @(c.EsPagada ? $"Confirmar cancelación y nota de crédito ({c.PorcentajeReembolso} %)" : "Cancelar reserva pendiente")
+                </button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,37 @@
+﻿@model Aeronave
+@{
+    ViewData["Title"] = "Aeronave " + Model.matricula;
+    var mapa = ViewBag.Mapa as TramoAsientos;
+}
+
+@* Pantalla 19 - Configuracion fisica de asientos (DP-11) *@
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Administración</p>
+    <h1 class="h2 fw-bold">Aeronave @Model.matricula</h1>
+    <p class="text-secondary mb-0">@Model.modelo.fabricante @Model.modelo.nombre · <span class="estado estado-@Model.estado">@Model.estado</span></p>
+</header>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        @if (mapa != null)
+        {
+            <partial name="_MapaAsientos" model="mapa" view-data='new ViewDataDictionary(ViewData) { ["ModeloAeronave"] = Model.modelo.fabricante + " " + Model.modelo.nombre }' />
+        }
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="table-responsive card shadow-sm mb-4">
+        <table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">Asiento</th><th scope="col">Ubicación</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.asientos.OrderBy(x => x.numeroAsiento))
+                {
+                    <tr><td><strong>@a.codigo</strong></td><td class="small">@a.ubicacion</td></tr>
+                }
+            </tbody>
+        </table>
+        </div>
+        <p class="small text-muted">Nomenclatura fila + lado (D derecho, I izquierdo). No existe 1I porque es la puerta.</p>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Volver</a>

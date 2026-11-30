@@ -1,0 +1,76 @@
+@using MoldeMVC_Core.Models
+@using MoldeMVC_Core.Controllers
+@model List<Catalogo>
+@{
+    ViewData["Title"] = "Catálogos";
+    var tipos = ViewBag.Tipos as List<string> ?? new();
+    var tipo = ViewBag.Tipo as string;
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Administración - Catálogos</p>
+    <h1 class="h2 fw-bold mb-0">Catálogos</h1>
+    <p class="text-secondary mb-0">Estados, tipos y medios de pago que usa el sistema. Los códigos del sistema solo permiten cambiar su descripción.</p>
+</header>
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Create" asp-route-tipo="@TiposCatalogo.MarcaTarjeta" class="btn btn-primary">Nueva marca de tarjeta</a>
+        <a asp-action="Create" asp-route-tipo="@TiposCatalogo.MetodoPago" class="btn btn-outline-primary">Nuevo método de pago</a>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <label class="visually-hidden" for="tipo">Filtrar por tipo</label>
+        <select id="tipo" name="tipo" class="form-select" onchange="this.form.submit()">
+            <option value="">Todos los tipos</option>
+            @foreach (var t in tipos)
+            {
+                <option value="@t" selected="@(t == tipo)">@t</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-outline-primary">Filtrar</button></noscript>
+    </form>
+</div>
+
+<div class="table-responsive card shadow-sm mb-4">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Tipo</th><th>Código</th><th>Descripción</th><th>Detalle</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                var administrable = CatalogosController.EsAdministrable(c.tipo);
+                <tr>
+                    <td class="small text-secondary">@c.tipo</td>
+                    <td class="fw-semibold">@c.codigo</td>
+                    <td>@c.descripcion</td>
+                    <td class="small">
+                        @if (c.tipo == TiposCatalogo.MarcaTarjeta)
+                        {
+                            <span>@c.longitudNumero dígitos · CVV @c.longitudCodigoSeguridad · prefijos @c.prefijosReferencia</span>
+                        }
+                        @if (c.activo != null || c.activa != null)
+                        {
+                            var activo = c.activo ?? c.activa ?? false;
+                            <span class="estado @(activo ? "estado-ACTIVO" : "estado-INACTIVO") ms-1">@(activo ? "Activo" : "Inactivo")</span>
+                        }
+                        @if (c.ocupaInventario != null)
+                        {
+                            <span>@(c.ocupaInventario == true ? "Ocupa asiento" : "Libera asiento") · @c.estadoVisual</span>
+                        }
+                        @if (!administrable)
+                        {
+                            <span class="badge text-bg-light ms-1">Sistema</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@c._id">Editar</a>
+                        @if (administrable)
+                        {
+                            <span> | </span><a asp-action="Delete" asp-route-id="@c._id">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

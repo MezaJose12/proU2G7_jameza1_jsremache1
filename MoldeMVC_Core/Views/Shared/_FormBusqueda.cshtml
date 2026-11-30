@@ -1,0 +1,58 @@
+@model BusquedaVuelo
+@* Formulario de busqueda (pantallas 1 y 5), con la distribucion del proyecto de la Unidad 1.
+   ViewData["Modo"] = "Buscar" muestra los botones de la pantalla 5 (Buscar / Limpiar filtros). *@
+@{
+    var enBuscar = ViewData["Modo"] as string == "Buscar";
+}
+<form asp-controller="Reservas" asp-action="Resultados" method="get" id="formBuscarVuelos" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-lg-3">
+            <label asp-for="Origen" class="form-label">Origen <span class="text-danger">*</span></label>
+            <select asp-for="Origen" asp-items="Model.Aeropuertos" class="form-select" aria-required="true">
+                <option value="">Seleccionar origen</option>
+            </select>
+            <span asp-validation-for="Origen" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+            <label asp-for="Destino" class="form-label">Destino <span class="text-danger">*</span></label>
+            <select asp-for="Destino" asp-items="Model.Aeropuertos" class="form-select" aria-required="true">
+                <option value="">Seleccionar destino</option>
+            </select>
+            <span asp-validation-for="Destino" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+            <label asp-for="Fecha" class="form-label">Fecha de salida <span class="text-danger">*</span></label>
+            <input asp-for="Fecha" type="date" class="form-control" aria-required="true" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+            <label asp-for="Pasajeros" class="form-label">Pasajeros <span class="text-danger">*</span></label>
+            <select asp-for="Pasajeros" class="form-select">
+                @for (var n = 1; n <= 7; n++)
+                {
+                    <option value="@n">@(enBuscar ? n.ToString() : n + " pasajero(s)")</option>
+                }
+            </select>
+            @if (enBuscar)
+            {
+                <div class="form-text">Capacidad máxima: 7 asientos.</div>
+            }
+            <span asp-validation-for="Pasajeros" class="text-danger small"></span>
+        </div>
+        @if (enBuscar)
+        {
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+                <a asp-controller="Reservas" asp-action="Buscar" class="btn btn-outline-secondary">Limpiar filtros</a>
+            </div>
+        }
+        else
+        {
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Buscar vuelos</button>
+                <p class="form-text mb-0">Horarios sujetos a la programación establecida y disponibilidad real.</p>
+            </div>
+        }
+    </div>
+</form>

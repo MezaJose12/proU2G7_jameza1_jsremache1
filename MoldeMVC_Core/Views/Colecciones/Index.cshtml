@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Colecciones";
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Administración - Consultas</p>
+    <h1 class="h2 fw-bold mb-0">Otras colecciones</h1>
+</header>
+<div class="list-group w-auto">
+    <a class="list-group-item list-group-item-action" asp-controller="Aeropuertos" asp-action="Index">Aeropuertos (administrar)</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Rutas" asp-action="Index">Rutas y frecuencias (administrar)</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Itinerarios" asp-action="Index">Itinerarios (administrar)</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Catalogos" asp-action="Index">Catálogos (administrar)</a>
+    <a class="list-group-item list-group-item-action" asp-action="Reservas">Reservas</a>
+    <a class="list-group-item list-group-item-action" asp-action="Compras">Compras</a>
+</div>

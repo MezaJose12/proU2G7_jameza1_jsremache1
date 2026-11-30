@@ -1,0 +1,28 @@
+@model MoldeMVC_Core.Models.AeropuertoForm
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<input type="hidden" asp-for="_id" />
+<div class="row g-3">
+    <div class="col-sm-4">
+        <label asp-for="codigoIATA" class="form-label"></label>
+        <input asp-for="codigoIATA" class="form-control text-uppercase" maxlength="3" />
+        <span asp-validation-for="codigoIATA" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-8">
+        <label asp-for="localidad" class="form-label"></label>
+        <input asp-for="localidad" class="form-control" />
+        <span asp-validation-for="localidad" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="nombre" class="form-label"></label>
+        <input asp-for="nombre" class="form-control" />
+        <span asp-validation-for="nombre" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="activo" class="form-check-input" role="switch" />
+            <label asp-for="activo" class="form-check-label"></label>
+        </div>
+        <div class="form-text">Un aeropuerto inactivo no aparece en la búsqueda de vuelos.</div>
+    </div>
+</div>

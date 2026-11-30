@@ -1,0 +1,38 @@
+@using MoldeMVC_Core.Services
+@model MoldeMVC_Core.Controllers.ItinerariosController.ItinerarioFila
+@{
+    ViewData["Title"] = "Itinerario " + Model.Itinerario.referencia;
+    var validacion = ViewBag.Validacion as ResultadoOperacion;
+    var conPasajeros = (bool)(ViewBag.ConPasajeros ?? false);
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 18 - Itinerarios</p>
+    <h1 class="h2 fw-bold mb-0">@Model.Itinerario.referencia</h1>
+    <p class="text-secondary mb-0">@Model.Itinerario.nombre · @Model.RecorridoTexto · <span class="estado estado-@Model.Itinerario.estado">@Model.Itinerario.estado</span></p>
+</header>
+
+@if (validacion != null && !validacion.Exito)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Este itinerario no se puede vender:</strong>
+        <ul class="mb-0">
+            @foreach (var e in validacion.Errores)
+            {
+                <li>@e.Mensaje</li>
+            }
+        </ul>
+    </div>
+}
+@if (conPasajeros)
+{
+    <div class="alert alert-info small" role="status">Sus vuelos tienen pasajeros: los tramos no se pueden cambiar y el itinerario no se puede eliminar.</div>
+}
+
+<partial name="_Tramos" model="Model" />
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Itinerario._id" class="btn btn-outline-primary">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.Itinerario._id" class="btn btn-outline-danger">Eliminar</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a itinerarios</a>
+</div>

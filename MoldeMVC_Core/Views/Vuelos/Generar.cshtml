@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Crear programación";
+}
+
+@* Pantalla 18 - Crear programacion (reemplaza al procedimiento usp_GenerarVuelos) *@
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 18 - Administración</p>
+    <h1 class="h2 fw-bold">Crear programación</h1>
+    <p class="text-secondary mb-0">Crea un vuelo por cada frecuencia activa en los días autorizados del rango. Los vuelos quedan PROGRAMADO y <strong>sin aeronave</strong>: no se venden hasta asignarles una (DP-02). No se duplican vuelos existentes.</p>
+</header>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <form asp-action="Generar" method="post" class="card">
+            <div class="card-body">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="desde" class="form-label">Desde <span class="text-danger">*</span></label>
+                        <input id="desde" name="desde" type="date" class="form-control" value="@ViewBag.Desde" required />
+                    </div>
+                    <div class="col-6">
+                        <label for="hasta" class="form-label">Hasta <span class="text-danger">*</span></label>
+                        <input id="hasta" name="hasta" type="date" class="form-control" value="@ViewBag.Hasta" required />
+                    </div>
+                </div>
+                <p class="form-text">Máximo un año por operación.</p>
+                <div class="d-flex gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Regresar</a>
+                    <button type="submit" class="btn btn-primary ms-auto">Generar vuelos</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

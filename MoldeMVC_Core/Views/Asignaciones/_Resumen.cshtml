@@ -1,0 +1,12 @@
+@model MoldeMVC_Core.Controllers.AsignacionesController.AsignacionFila
+@* Datos de una asignacion (detalle, edicion y eliminacion) *@
+<dl class="row mb-0">
+    <dt class="col-sm-4">Reserva</dt><dd class="col-sm-8">@Model.ReservaTexto @(Model.Reserva == null ? "" : "(" + Model.Reserva.estado + ")")</dd>
+    <dt class="col-sm-4">Pasajero</dt><dd class="col-sm-8">@Model.PasajeroTexto @(Model.Pasajero == null ? "" : "· " + Model.Pasajero.DocumentoTexto)</dd>
+    <dt class="col-sm-4">Vuelo</dt><dd class="col-sm-8">@Model.VueloTexto @(Model.Vuelo == null ? "" : "(" + Model.Vuelo.estado + ")")</dd>
+    <dt class="col-sm-4">Asiento</dt><dd class="col-sm-8">@Model.AsientoTexto</dd>
+    <dt class="col-sm-4">Importe del tramo</dt><dd class="col-sm-8">@Model.ImporteTexto</dd>
+    <dt class="col-sm-4">Estado</dt><dd class="col-sm-8"><span class="estado estado-@Model.Asignacion.estado">@Model.Asignacion.estado</span></dd>
+    <dt class="col-sm-4">Fecha de asignación</dt><dd class="col-sm-8">@Model.Asignacion.fechaAsignacion.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-4">Check-in</dt><dd class="col-sm-8">@(Model.Asignacion.checkIn == null ? "Sin check-in" : Model.Asignacion.checkIn.estado + " · " + Model.Asignacion.checkIn.fechaRegistro.ToString("dd/MM/yyyy HH:mm"))</dd>
+</dl>

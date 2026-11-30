@@ -1,0 +1,132 @@
+@model ComprobanteImpresion
+@{
+    // Pantalla 16 - Formato de impresion del comprobante (mismo formato del proyecto de la Unidad 1).
+    // Pagina independiente, sin el layout del sitio, para imprimir o guardar como PDF (DP-05, RG-11).
+    Layout = null;
+    var e = Model.Emisor;
+    var compra = Model.Vista.Compra;
+    var comprobante = Model.Vista.Comprobante;
+    var pago = compra.pagos.FirstOrDefault(p => p.estado == EstadosPago.Aprobado || p.estado == EstadosPago.Reversado);
+    var leyenda = e?.leyendaComprobante ?? "Comprobante académico de una operación simulada. No constituye factura tributaria ni documento autorizado.";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@comprobante.numero - Comprobante académico</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 28px; color: #17345c; background: #f3f6fb; font-family: Arial, Helvetica, sans-serif; }
+        .toolbar { max-width: 860px; margin: 0 auto 16px; text-align: right; }
+        .toolbar button { padding: 10px 18px; border: 0; border-radius: 4px; background: #174a80; color: #fff; font-size: 15px; cursor: pointer; }
+        .receipt { max-width: 860px; min-height: 640px; margin: 0 auto; padding: 26px 34px 20px; border: 1px solid #b9c9dc; background: #fff; }
+        .brand { text-align: center; }
+        .plane { width: 42px; height: 42px; margin: 0 auto 8px; fill: #174a80; }
+        h1 { margin: 0; font-size: 21px; line-height: 1.35; text-transform: uppercase; }
+        .subtitle { margin: 7px 0 0; color: #456b9c; font-size: 15px; }
+        .rule { margin: 24px -22px 18px; border: 0; border-top: 1px solid #cbd7e5; }
+        .section-title { margin: 22px 0 12px; color: #17345c; font-size: 15px; text-transform: uppercase; }
+        .details { display: grid; grid-template-columns: 190px 1fr; gap: 10px 16px; font-size: 14px; line-height: 1.45; }
+        .label { font-weight: 700; }
+        .value { color: #456b9c; overflow-wrap: anywhere; }
+        .items { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .items th { padding: 8px 6px; border-bottom: 1px solid #cbd7e5; text-align: left; font-weight: 700; }
+        .items td { padding: 8px 6px; border-bottom: 1px solid #e3eaf3; color: #456b9c; }
+        .items .num { text-align: right; white-space: nowrap; }
+        .total { margin-top: 20px; padding: 16px; border: 1px solid #cbd7e5; background: #f7f9fc; text-align: right; }
+        .total span { display: block; color: #456b9c; font-size: 13px; }
+        .total strong { display: block; margin-top: 5px; color: #17345c; font-size: 24px; }
+        .notice { margin: 22px 0 0; padding: 12px 0; border-top: 1px solid #cbd7e5; color: #505f73; font-size: 12px; line-height: 1.5; }
+        .footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #cbd7e5; color: #456b9c; font-size: 12px; text-align: center; }
+        @@media print {
+            body { padding: 0; background: #fff; }
+            .toolbar { display: none; }
+            .receipt { width: 100%; max-width: none; min-height: 0; border: 1px solid #9aacc2; }
+            @@page { size: A4; margin: 14mm; }
+        }
+        @@media (max-width: 600px) {
+            body { padding: 10px; }
+            .receipt { padding: 20px 16px; }
+            .details { grid-template-columns: 1fr; gap: 3px; }
+            .value { margin-bottom: 8px; }
+            .rule { margin-right: 0; margin-left: 0; }
+            .items { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar"><button type="button" onclick="window.print()">Imprimir o guardar como PDF</button></div>
+    <main class="receipt">
+        <header class="brand">
+            <svg class="plane" viewBox="0 0 64 64" role="img" aria-label="Aerolínea VIP">
+                <path d="M59 29 36 24 25 6c-1-2-4-1-4 1l5 16-14-3-6-8c-1-1-3 0-3 1l2 10-4 5c-1 1 0 3 2 3l4-1 5 7c1 1 3 1 3-1l-2-9 14 3-8 15c-1 2 1 4 3 2l16-14 21-1c4 0 4-4 0-4z" />
+            </svg>
+            <h1>@Model.Vista.TipoTexto</h1>
+            <p class="subtitle">@(e?.nombreComercial ?? "Aerolínea VIP") - Proyecto académico</p>
+        </header>
+        <hr class="rule" />
+
+        <h2 class="section-title">Datos del documento</h2>
+        <section class="details">
+            <div class="label">Número:</div><div class="value">@comprobante.numero</div>
+            <div class="label">Estado:</div><div class="value">@comprobante.estado</div>
+            <div class="label">Fecha de emisión:</div><div class="value">@comprobante.fechaEmision.ToString("dd/MM/yyyy HH:mm")</div>
+            <div class="label">Código de reserva:</div><div class="value">@Model.Vista.Reserva.CodigoTexto</div>
+            <div class="label">Estado de la compra:</div><div class="value">@compra.estado</div>
+        </section>
+
+        <h2 class="section-title">Datos del emisor</h2>
+        <section class="details">
+            <div class="label">Nombre:</div><div class="value">@(e?.nombreComercial ?? "Aerolínea VIP")</div>
+            <div class="label">Identificación:</div><div class="value">@(e?.identificacion ?? "—")</div>
+            <div class="label">Dirección:</div><div class="value">@(e?.direccion ?? "—")</div>
+            @if (!string.IsNullOrWhiteSpace(e?.telefono))
+            {
+                <div class="label">Teléfono:</div><div class="value">@e.telefono</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(e?.correo))
+            {
+                <div class="label">Correo:</div><div class="value">@e.correo</div>
+            }
+        </section>
+
+        <h2 class="section-title">Detalle del viaje</h2>
+        <table class="items">
+            <thead>
+                <tr><th scope="col">Pasajero</th><th scope="col">Vuelo</th><th scope="col">Ruta</th><th scope="col">Fecha</th><th scope="col">Asiento</th><th scope="col" class="num">Importe</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Detalle.Asignaciones)
+                {
+                    <tr>
+                        <td>@a.Pasajero?.NombreCompleto</td>
+                        <td>@a.Vuelo?.CodigoVuelo</td>
+                        <td>@(a.Vuelo == null ? "" : a.Vuelo.ruta.origen.localidad + " → " + a.Vuelo.ruta.destino.localidad)</td>
+                        <td>@a.Vuelo?.FechaTexto</td>
+                        <td>@a.CodigoAsiento</td>
+                        <td class="num">@a.Asignacion.importeTramo.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h2 class="section-title">Datos de pago</h2>
+        <section class="details">
+            <div class="label">Método de pago:</div><div class="value">@(pago == null ? "No aplica - pendiente de pago" : pago.metodoPago)</div>
+            @if (pago != null)
+            {
+                <div class="label">Marca:</div><div class="value">@pago.marcaTarjeta</div>
+                <div class="label">Tarjeta:</div><div class="value">**** **** **** @pago.ultimosCuatroDigitos</div>
+                <div class="label">Operación:</div><div class="value">@pago.codigoOperacion</div>
+                <div class="label">Fecha de pago:</div><div class="value">@pago.fechaPago.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="label">Tipo de pago:</div><div class="value">@(pago.esSimulado ? "Pago simulado" : "Pago no simulado")</div>
+            }
+        </section>
+
+        <div class="total"><span>Total de la operación</span><strong>@compra.importe.ToString("N2") @compra.moneda</strong></div>
+        <p class="notice">@leyenda</p>
+        <footer class="footer">Documento académico de demostración. No tiene validez tributaria ni comercial.</footer>
+    </main>
+</body>
+</html>

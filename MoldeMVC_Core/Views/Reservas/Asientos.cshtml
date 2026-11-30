@@ -1,0 +1,118 @@
+@model SeleccionAsientos
+@{
+    var seleccion = Model.PuedeSeleccionar;
+    ViewData["Title"] = seleccion ? "Seleccionar asiento" : "Disponibilidad de asientos";
+    if (seleccion) { ViewData["PasoCompra"] = 3; }
+    var es = new CultureInfo("es-EC");
+}
+
+@* Pantallas 7 (disponibilidad, consulta publica) y 8 (seleccion de vuelo y asiento) *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla @(seleccion ? "8" : "7") - @(seleccion ? "Selección temporal" : "Consulta pública")</p>
+        <h1 class="h2 fw-bold">@(seleccion ? "Selecciona tus asientos" : "Disponibilidad de asientos")</h1>
+        <p class="text-secondary">
+            @string.Join(" + ", Model.Producto.Tramos.Select(t => t.CodigoVuelo)) - @Model.Producto.Primero.fechaOperacion.ToString("ddd dd/MM/yyyy", es)
+            @if (Model.Tramos.Count > 1)
+            {
+                <span> · @Model.Tramos.Count tramos (@Model.Producto.RutaTexto)</span>
+            }
+        </p>
+    </header>
+
+    @if (Model.Tramos.All(t => t.Asientos.Count == 0))
+    {
+        <div class="alert alert-warning" role="alert">No existe una configuración de asientos disponible para este vuelo.</div>
+    }
+    else if (seleccion)
+    {
+        <form asp-action="Asientos" method="post" id="formAsientos">
+            <input type="hidden" name="clave" value="@Model.Clave" />
+            <input type="hidden" name="pasajeros" value="@Model.Pasajeros" />
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <div class="row g-4">
+                <div class="col-12 col-lg-7 d-flex flex-column gap-4">
+                    @foreach (var tramo in Model.Tramos)
+                    {
+                        <partial name="_MapaAsientos" model="tramo" view-data='new ViewDataDictionary(ViewData) { ["Seleccionable"] = true }' />
+                    }
+                </div>
+                <aside class="col-12 col-lg-5">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h5">Resumen de selección</h2>
+                            <p>Selecciona asientos disponibles para @Model.Pasajeros pasajero(s)@(Model.Tramos.Count > 1 ? " en cada tramo" : "").</p>
+                            <ul class="list-unstyled small mb-3">
+                                @foreach (var tramo in Model.Tramos)
+                                {
+                                    <li>Tramo @(tramo.Indice + 1) (@tramo.Vuelo.RutaTexto): <strong id="contador-@tramo.Indice">0</strong>/@Model.Pasajeros elegidos · @tramo.Libres libre(s)</li>
+                                }
+                            </ul>
+                            <p class="small text-secondary">La selección es temporal y no bloquea el inventario hasta confirmar la reserva.</p>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="submit" class="btn btn-primary">Continuar a pasajeros</button>
+                                <a asp-action="Buscar" class="btn btn-outline-secondary">Regresar a resultados</a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+                @foreach (var tramo in Model.Tramos)
+                {
+                    <partial name="_MapaAsientos" model="tramo" />
+                }
+            </div>
+            <aside class="col-12 col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5">Disponibilidad</h2>
+                        <p>Capacidad máxima: siete asientos.</p>
+                        <a asp-action="Buscar" class="btn btn-outline-secondary">Regresar a resultados</a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (Model.Tramos.All(t => t.Libres >= Model.Pasajeros))
+                            {
+                                <a asp-action="Asientos" asp-route-clave="@Model.Clave" asp-route-pasajeros="@Model.Pasajeros" class="btn btn-primary mt-2">Continuar</a>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Asientos", new { clave = Model.Clave, pasajeros = Model.Pasajeros })" class="btn btn-primary mt-2">Iniciar sesión para reservar</a>
+                        }
+                    </div>
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Validacion de cliente: un asiento por pasajero en cada tramo (el servidor vuelve a validar)
+        (function () {
+            var maximo = @Model.Pasajeros;
+            $('#formAsientos').on('change', '.asiento-check', function () {
+                var tramo = $(this).data('tramo');
+                if ($('.asiento-check[data-tramo="' + tramo + '"]:checked').length > maximo) {
+                    this.checked = false;
+                    alert('Solo puede elegir ' + maximo + ' asiento(s) por tramo.');
+                }
+                $('#contador-' + tramo).text($('.asiento-check[data-tramo="' + tramo + '"]:checked').length);
+            });
+            $('#formAsientos').on('submit', function (e) {
+                var ok = true;
+                $('[id^=contador-]').each(function () { if (parseInt($(this).text(), 10) !== maximo) ok = false; });
+                if (!ok) {
+                    e.preventDefault();
+                    alert('Elija ' + maximo + ' asiento(s) en cada tramo.');
+                }
+            });
+        })();
+    </script>
+}

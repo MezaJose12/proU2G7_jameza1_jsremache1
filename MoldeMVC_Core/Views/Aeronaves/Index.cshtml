@@ -1,0 +1,68 @@
+@model List<MoldeMVC_Core.Controllers.AeronavesController.AeronaveFila>
+@{
+    ViewData["Title"] = "Aeronaves";
+}
+
+@* Pantalla 19 - Administracion de aeronaves *@
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 19 - Administración</p>
+    <h1 class="h2 fw-bold">Administración de aeronaves</h1>
+    <p class="text-secondary mb-0">Flota de Embraer Phenom 300E con siete asientos cada una. Una aeronave no disponible no puede asignarse a vuelos nuevos.</p>
+</header>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nueva aeronave</a>
+    <a asp-controller="Asignaciones" asp-action="Index" class="btn btn-outline-primary">Asignaciones de asientos</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var f in Model)
+    {
+        var a = f.Aeronave;
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h2 class="h5 fw-bold mb-0">@a.matricula</h2>
+                        <span class="estado estado-@a.estado">@a.estado</span>
+                    </div>
+                    <p class="small text-muted">@a.modelo.fabricante @a.modelo.nombre · @a.modelo.capacidadAsientos asientos</p>
+
+                    <h3 class="h6">Próximos vuelos asignados</h3>
+                    @if (f.ProximosVuelos.Count == 0)
+                    {
+                        <p class="small text-muted">Sin vuelos asignados.</p>
+                    }
+                    else
+                    {
+                        <ul class="small ps-3">
+                            @foreach (var v in f.ProximosVuelos)
+                            {
+                                <li>@v.FechaTexto @v.HorarioTexto · @v.RutaTexto</li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                    <a asp-action="Details" asp-route-id="@a._id" class="btn btn-sm btn-outline-primary">Ver asientos</a>
+                    <a asp-action="Edit" asp-route-id="@a._id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@a._id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    <form asp-action="CambiarEstado" method="post" class="ms-auto">
+                        <input type="hidden" name="id" value="@a._id" />
+                        @if (a.estado == EstadosAeronave.Disponible)
+                        {
+                            <input type="hidden" name="estado" value="@EstadosAeronave.NoDisponible" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Marcar @a.matricula como no disponible?');">Marcar no disponible</button>
+                        }
+                        else
+                        {
+                            <input type="hidden" name="estado" value="@EstadosAeronave.Disponible" />
+                            <button type="submit" class="btn btn-sm btn-outline-success">Marcar disponible</button>
+                        }
+                    </form>
+                </div>
+            </article>
+        </div>
+    }
+</div>
+
+<a asp-controller="Vuelos" asp-action="Conflictos" class="btn btn-outline-secondary mt-3">Revisar asignaciones y conflictos</a>

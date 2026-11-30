@@ -1,0 +1,31 @@
+@model MoldeMVC_Core.Controllers.ItinerariosController.ItinerarioFila
+@{
+    ViewData["Title"] = "Eliminar itinerario";
+    var conPasajeros = (bool)(ViewBag.ConPasajeros ?? false);
+}
+
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 18 - Itinerarios</p>
+    <h1 class="h2 fw-bold mb-0">Eliminar itinerario @Model.Itinerario.referencia</h1>
+    <p class="text-secondary mb-0">@Model.Itinerario.nombre · @Model.RecorridoTexto</p>
+</header>
+
+<partial name="_Tramos" model="Model" />
+
+<div class="card shadow-sm mt-3 col-lg-7">
+    <div class="card-body p-4">
+        @if (conPasajeros)
+        {
+            <div class="alert alert-warning mb-3" role="alert">No se puede eliminar: sus vuelos tienen pasajeros. Puede editarlo y marcarlo como INACTIVO.</div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+        }
+        else
+        {
+            <p class="mb-3">¿Seguro que desea eliminar este itinerario? Los vuelos no se borran: quedan como vuelos sueltos.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Itinerario._id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        }
+    </div>
+</div>

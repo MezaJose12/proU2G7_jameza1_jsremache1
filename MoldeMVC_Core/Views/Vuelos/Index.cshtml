@@ -1,0 +1,54 @@
+﻿@using MoldeMVC_Core.Models
+@model IEnumerable<Vuelo>
+
+@{
+    ViewData["Title"] = "Vuelos";
+}
+
+@* Pantalla 18 - Administracion de vuelos e itinerarios *@
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 18 - Administración</p>
+    <h1 class="h2 fw-bold mb-0">Administración de vuelos</h1>
+</header>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Nuevo vuelo</a>
+    <a asp-action="Generar" class="btn btn-dorado">Crear programación</a>
+    <a asp-action="Conflictos" class="btn btn-outline-primary">Consultar conflictos</a>
+    <a asp-controller="Itinerarios" asp-action="Index" class="btn btn-outline-secondary">Itinerarios</a>
+</div>
+
+<div class="table-responsive card shadow-sm">
+<table class="table table-hover align-middle mb-0">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Ruta</th>
+            <th>Horario</th>
+            <th>Aeronave</th>
+            <th>Precio</th>
+            <th>Disponibilidad</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FechaTexto</td>
+                <td>@item.RutaTexto</td>
+                <td>@item.HorarioTexto</td>
+                <td>@item.AeronaveTexto</td>
+                <td>@item.PrecioTexto</td>
+                <td><span class="badge @item.ClaseDisponibilidad">@item.DisponibilidadTexto</span></td>
+                <td>@Html.DisplayFor(modelItem => item.estado)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item._id">Detalle</a> |
+                    <a asp-action="Edit" asp-route-id="@item._id">Editar</a> |
+                    <a asp-action="Delete" asp-route-id="@item._id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>

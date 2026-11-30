@@ -1,0 +1,197 @@
+@model PagoReserva
+@{
+    ViewData["Title"] = "Pago simulado";
+    ViewData["PasoCompra"] = 6;
+    var r = Model.Detalle.Reserva;
+    var vuelos = Model.Detalle.Asignaciones.Where(a => a.Vuelo != null).Select(a => a.Vuelo!).GroupBy(v => v._id).Select(g => g.First()).ToList();
+    var primero = vuelos.FirstOrDefault();
+    var ultimo = vuelos.LastOrDefault();
+    var pasajeros = Model.Detalle.Asignaciones.Select(a => a.Asignacion.pasajeroId).Distinct().Count();
+    var total = Model.Detalle.Total.ToString("N2") + " USD";
+    var es = new CultureInfo("es-EC");
+}
+
+@* Pantalla 11 - Proceso de compra y pago (simulado, DP-06) *@
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <header class="mb-4">
+                <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 11 - Pago</p>
+                <h1 class="h2 fw-bold">Proceso de compra</h1>
+            </header>
+
+            <div class="alert alert-info" role="status">
+                <strong>Simulación académica:</strong> al confirmar se registra una compra y un pago de demostración, pero no se realizan cobros ni se guarda ningún dato real de tarjeta.
+                Usa únicamente datos de prueba: un número que termine en <code>0000</code> se rechaza; cualquier otro se aprueba.
+            </div>
+
+            <form asp-action="Pagar" asp-route-id="@r._id" method="post" id="pagoSimuladoForm" autocomplete="off" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-4">
+                    <section class="col-12 col-lg-5 order-lg-2" aria-labelledby="resumen-title">
+                        <div class="card shadow-sm sticky-lg-top" style="top: 1rem;">
+                            <div class="card-header bg-white">
+                                <h2 id="resumen-title" class="h5 mb-0">Resumen de compra</h2>
+                            </div>
+                            <div class="card-body">
+                                <dl class="row mb-0">
+                                    <dt class="col-5">Reserva</dt>
+                                    <dd class="col-7">@r.CodigoTexto</dd>
+
+                                    <dt class="col-5">Ruta</dt>
+                                    <dd class="col-7">@(primero == null ? "—" : primero.ruta.origen.localidad + " -> " + ultimo!.ruta.destino.localidad)</dd>
+
+                                    <dt class="col-5">Fecha</dt>
+                                    <dd class="col-7">@primero?.fechaOperacion.ToString("ddd dd/MM/yyyy", es)</dd>
+
+                                    <dt class="col-5">Horario</dt>
+                                    <dd class="col-7">@string.Join(" / ", vuelos.Select(v => v.HorarioTexto))</dd>
+
+                                    <dt class="col-5">Pasajeros</dt>
+                                    <dd class="col-7">@pasajeros</dd>
+
+                                    <dt class="col-5">Asientos</dt>
+                                    <dd class="col-7">@string.Join(", ", Model.Detalle.Asignaciones.Select(a => a.CodigoAsiento))</dd>
+
+                                    <dt class="col-5">Estado</dt>
+                                    <dd class="col-7"><span class="badge text-bg-warning">@(Model.Detalle.Compra?.estado ?? "Pendiente de pago")</span></dd>
+
+                                    @if (r.fechaExpiracion != null)
+                                    {
+                                        <dt class="col-5">Reservada hasta</dt>
+                                        <dd class="col-7">@r.ExpiraTexto</dd>
+                                    }
+                                </dl>
+                            </div>
+                            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Total</span>
+                                <span class="fs-4 fw-bold">@total</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="col-12 col-lg-7 order-lg-1" aria-labelledby="payment-title">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-3 p-md-4">
+                                <h2 id="payment-title" class="h5 mb-3">Método de pago</h2>
+
+                                <fieldset class="mb-4">
+                                    <legend class="form-label">Selecciona una opción <span class="text-danger">*</span></legend>
+                                    @foreach (var metodo in Model.Metodos)
+                                    {
+                                        var metodoId = "metodo-" + metodo.Value;
+                                        <div class="form-check form-check-inline">
+                                            <input asp-for="Datos.MetodoPago" type="radio" value="@metodo.Value" id="@metodoId" class="form-check-input" />
+                                            <label class="form-check-label" for="@metodoId">@metodo.Text</label>
+                                        </div>
+                                    }
+                                    <span asp-validation-for="Datos.MetodoPago" class="text-danger d-block"></span>
+                                </fieldset>
+
+                                <fieldset class="mb-4">
+                                    <legend class="form-label">Marca de la tarjeta <span class="text-danger">*</span></legend>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var marca in Model.Marcas)
+                                        {
+                                            var marcaId = "marca-" + marca.Value;
+                                            <input asp-for="Datos.MarcaTarjeta" type="radio" value="@marca.Value" id="@marcaId" class="btn-check marca-tarjeta" />
+                                            <label class="btn btn-outline-primary" for="@marcaId">@marca.Text</label>
+                                        }
+                                    </div>
+                                    <span asp-validation-for="Datos.MarcaTarjeta" class="text-danger d-block"></span>
+                                </fieldset>
+
+                                <div class="mb-3">
+                                    <label asp-for="Datos.NumeroTarjeta" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                                    <input asp-for="Datos.NumeroTarjeta" class="form-control" inputmode="numeric" autocomplete="cc-number"
+                                           placeholder="0000 0000 0000 0000" maxlength="23" aria-describedby="ayudaTarjeta" />
+                                    <div id="ayudaTarjeta" class="form-text">Solo números. La longitud depende de la marca seleccionada.</div>
+                                    <span asp-validation-for="Datos.NumeroTarjeta" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Datos.NombreTitular" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                                    <input asp-for="Datos.NombreTitular" class="form-control" autocomplete="cc-name" maxlength="80" placeholder="Nombre como aparece en la tarjeta" />
+                                    <span asp-validation-for="Datos.NombreTitular" class="text-danger"></span>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label asp-for="Datos.Vencimiento" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                                        <input asp-for="Datos.Vencimiento" class="form-control" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5" inputmode="numeric" aria-describedby="ayudaVencimiento" />
+                                        <div id="ayudaVencimiento" class="form-text">Mes/año</div>
+                                        <span asp-validation-for="Datos.Vencimiento" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-6">
+                                        <label asp-for="Datos.CodigoSeguridad" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                                        <input asp-for="Datos.CodigoSeguridad" type="password" class="form-control" autocomplete="cc-csc" inputmode="numeric" maxlength="4" placeholder="***" />
+                                        <span asp-validation-for="Datos.CodigoSeguridad" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+                                    <a asp-action="MisReservas" class="btn btn-outline-secondary">Volver a mis reservas</a>
+                                    <button type="button" id="abrirConfirmacion" class="btn btn-primary">Revisar y pagar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                @* Este modal confirma una simulacion academica; no representa una autorizacion bancaria. *@
+                <div class="modal fade" id="confirmarPagoModal" tabindex="-1" aria-labelledby="confirmarPagoTitulo" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5" id="confirmarPagoTitulo">Confirmar pago simulado</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Deseas confirmar esta compra de demostración? No se realizará ningún cobro ni se guardarán datos de tarjeta.</p>
+                                <dl class="row mb-0">
+                                    <dt class="col-5">Monto</dt>
+                                    <dd class="col-7">@total</dd>
+                                    <dt class="col-5">Reserva</dt>
+                                    <dd class="col-7">@r.CodigoTexto</dd>
+                                    <dt class="col-5">Tarjeta</dt>
+                                    <dd class="col-7" id="tarjetaEnmascarada">No seleccionada</dd>
+                                </dl>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" id="confirmarPago" form="pagoSimuladoForm" class="btn btn-primary">Pagar @total</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // "Revisar y pagar" valida en el cliente y abre la confirmacion; el servidor vuelve a validar todo.
+        (function () {
+            var $form = $('#pagoSimuladoForm');
+            // El modal se mueve al <body> para que no quede atrapado bajo el backdrop
+            // (.body-content tiene z-index propio); el boton Pagar sigue ligado al form por el atributo form.
+            var modalEl = document.getElementById('confirmarPagoModal');
+            document.body.appendChild(modalEl);
+            var modal = new bootstrap.Modal(modalEl);
+            $('#abrirConfirmacion').on('click', function () {
+                if ($form.valid && !$form.valid()) return;
+                var digitos = ($('#Datos_NumeroTarjeta').val() || '').replace(/\D/g, '');
+                var marca = $('.marca-tarjeta:checked').next('label').text();
+                $('#tarjetaEnmascarada').text(digitos.length >= 4 ? (marca + ' **** ' + digitos.slice(-4)) : 'No seleccionada');
+                modal.show();
+            });
+            // Evita doble envio del pago (el servidor tambien lo impide)
+            $form.on('submit', function () {
+                $('#confirmarPago').prop('disabled', true).text('Procesando...');
+            });
+        })();
+    </script>
+}

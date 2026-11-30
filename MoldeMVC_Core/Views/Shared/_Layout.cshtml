@@ -1,0 +1,122 @@
+﻿@using MoldeMVC_Core.Roles
+@{
+    var esAdmin = User.IsInRole(NombresRol.SuperAdmin) || User.IsInRole(NombresRol.Administrador);
+    var esCounter = User.IsInRole(NombresRol.Counter);
+    var esPasajero = User.IsInRole(NombresRol.Pasajero);
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Activo(string c) => string.Equals(controlador, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // Pantallas administrativas: muestran migas de pan, "Volver" y el menu de modulos
+    var controladoresAdmin = new[] { "Admin", "Vuelos", "Itinerarios", "Aeronaves", "Asignaciones", "Pasajeros", "Usuarios", "Reportes", "Colecciones",
+        "Aeropuertos", "Rutas", "Catalogos", "Roles", "Permisos" };
+    var esPantallaAdmin = esAdmin && (controladoresAdmin.Contains(controlador, StringComparer.OrdinalIgnoreCase)
+        || (string.Equals(controlador, "Reservas", StringComparison.OrdinalIgnoreCase)
+            && (string.Equals(accionActual, "MisReservas", StringComparison.OrdinalIgnoreCase) || string.Equals(accionActual, "Detalle", StringComparison.OrdinalIgnoreCase))));
+
+    // Proceso de compra: cada vista indica su paso con ViewData["PasoCompra"]
+    var pasoCompra = ViewData["PasoCompra"] as int?;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Aerolínea VIP</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MoldeMVC_Core.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable btn btn-dorado position-absolute m-2" style="z-index:10" href="#contenido">Saltar al contenido</a>
+
+    <header class="px-2">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-vip rounded-4 shadow mx-auto mt-3" aria-label="Navegación principal">
+            <div class="container-fluid px-3">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">&#9992; Aerolínea <span class="marca-acento">VIP</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipal"
+                        aria-controls="navPrincipal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navPrincipal">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link @Activo("Home")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reservas" asp-action="Buscar">Vuelos</a></li>
+
+                        @if (esPasajero || esCounter || esAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link @Activo("Reservas")" asp-area="" asp-controller="Reservas" asp-action="MisReservas">@(esPasajero && !esCounter && !esAdmin ? "Mis reservas" : "Reservas")</a></li>
+                            <li class="nav-item"><a class="nav-link @Activo("CheckIn")" asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a></li>
+                            <li class="nav-item"><a class="nav-link @Activo("Comprobantes")" asp-area="" asp-controller="Comprobantes" asp-action="Index">Comprobantes</a></li>
+                        }
+                        @if (esAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link fw-semibold @Activo("Admin")" asp-area="" asp-controller="Admin" asp-action="Index">Administración</a></li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="aviation-background" aria-hidden="true">
+        <div class="sky-glow"></div>
+        <span class="flight-plane plane-one">&#9992;</span>
+        <span class="flight-plane plane-two">&#9992;</span>
+        <span class="flight-plane plane-three">&#9992;</span>
+        <span class="sky-cloud cloud-one"></span>
+        <span class="sky-cloud cloud-two"></span>
+        <span class="sky-cloud cloud-three"></span>
+    </div>
+
+    <div class="body-content">
+        <main role="main" id="contenido" tabindex="-1">
+            @if (esPantallaAdmin)
+            {
+                <partial name="_NavAdmin" />
+            }
+            else if (pasoCompra.HasValue)
+            {
+                <partial name="_PasosCompra" model="pasoCompra.Value" />
+            }
+            @* Mensajes de la operacion (11.4.7): role="alert" para que se anuncien *@
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            }
+            @if (TempData["Ok"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    @TempData["Ok"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            }
+            @if (TempData["Aviso"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show" role="status">
+                    @TempData["Aviso"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-vip py-4 mt-4">
+        <div class="container text-center">
+            <p class="mb-1">&copy; @DateTime.Now.Year - Aerolínea VIP · Proyecto académico</p>
+            <small class="text-white-50">Pagos y comprobantes simulados; no constituyen documentos tributarios.</small>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,146 @@
+@model BusquedaVuelo
+@{
+    ViewData["Title"] = "Resultados de vuelos";
+    ViewData["PasoCompra"] = 2;
+    var origen = Model.Aeropuertos.FirstOrDefault(a => a.Value == Model.Origen)?.Text ?? Model.Origen;
+    var destino = Model.Aeropuertos.FirstOrDefault(a => a.Value == Model.Destino)?.Text ?? Model.Destino;
+    var directos = Model.Resultados.Where(p => p.Tipo == "DIRECTO").ToList();
+    var itinerarios = Model.Resultados.Where(p => p.Tipo != "DIRECTO").ToList();
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var es = new CultureInfo("es-EC");
+}
+
+@* Pantalla 6 - Resultados de busqueda y horarios *@
+<div class="py-4">
+    <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 6 - Resultados</p>
+            <h1 class="h2 fw-bold">Resultados de vuelos</h1>
+            <p class="text-secondary mb-0">@origen -> @destino - @(Model.Fecha?.ToString("dd/MM/yyyy") ?? "Fecha no seleccionada") - @Model.Pasajeros pasajero(s)</p>
+        </div>
+        <a asp-action="Buscar" asp-route-Origen="@Model.Origen" asp-route-Destino="@Model.Destino"
+           asp-route-Fecha="@Model.Fecha?.ToString("yyyy-MM-dd")" asp-route-Pasajeros="@Model.Pasajeros"
+           class="btn btn-outline-secondary">Modificar búsqueda</a>
+    </header>
+
+    @if (Model.Resultados.Count == 0)
+    {
+        <section class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-6 text-primary mb-2" aria-hidden="true">&#9992;</div>
+                <h2 class="h5">No se encontraron vuelos ni itinerarios</h2>
+                <p class="text-secondary">No mostramos horarios ficticios. Prueba otra fecha: cada ruta opera solo en sus días autorizados.</p>
+                <a asp-action="Buscar" asp-route-Origen="@Model.Origen" asp-route-Destino="@Model.Destino"
+                   asp-route-Fecha="@Model.Fecha?.ToString("yyyy-MM-dd")" asp-route-Pasajeros="@Model.Pasajeros"
+                   class="btn btn-primary">Modificar búsqueda</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var p in directos)
+            {
+                var v = p.Primero;
+                <div class="col-12">
+                    <article class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center g-3">
+                                <div class="col-12 col-md-3">
+                                    <span class="badge text-bg-light border">@v.CodigoVuelo</span>
+                                    <h2 class="h5 mt-2 mb-1">@v.HorarioTexto</h2>
+                                    <span class="text-secondary">@v.fechaOperacion.ToString("ddd dd/MM/yyyy", es)</span>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <strong>@v.ruta.origen.localidad -> @v.ruta.destino.localidad</strong>
+                                    <div class="small text-secondary">Aeronave @(v.aeronave?.matricula ?? "por asignar") - @v.estado</div>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <span class="badge @(p.AsientosDisponibles > 0 ? "text-bg-success" : "text-bg-secondary")">@p.AsientosDisponibles / @(v.Capacidad ?? 7) asientos disponibles</span>
+                                </div>
+                                <div class="col-6 col-md-3 text-md-end">
+                                    <div class="fw-bold mb-2">@p.PrecioPorPasajero.ToString("N2") USD <small class="text-secondary fw-normal">por tramo</small></div>
+                                    <a asp-action="Asientos" asp-route-clave="@p.Clave" asp-route-pasajeros="@Model.Pasajeros" asp-route-vista="consulta" class="btn btn-outline-primary btn-sm mb-1">Consultar disponibilidad</a>
+                                    @if (p.AsientosDisponibles >= Model.Pasajeros)
+                                    {
+                                        if (autenticado)
+                                        {
+                                            <a asp-action="Asientos" asp-route-clave="@p.Clave" asp-route-pasajeros="@Model.Pasajeros" class="btn btn-primary btn-sm mb-1">Seleccionar vuelo</a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-area="Identity" asp-page="/Account/Login"
+                                               asp-route-returnUrl="@Url.Action("Asientos", new { clave = p.Clave, pasajeros = Model.Pasajeros })"
+                                               class="btn btn-primary btn-sm mb-1">Iniciar sesión para reservar</a>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">Sin capacidad suficiente</span>
+                                    }
+                                </div>
+                            </div>
+                            <details class="mt-3">
+                                <summary class="text-primary">Ver detalles y disponibilidad</summary>
+                                <p class="small text-secondary mt-2 mb-0">
+                                    @v.OrigenTexto → @v.DestinoTexto · @v.DiaTexto · @v.AeronaveTexto.
+                                    Total para @Model.Pasajeros pasajero(s): @((p.PrecioPorPasajero * Model.Pasajeros).ToString("N2")) USD.
+                                    El servidor revalidará los asientos antes de registrar una reserva.
+                                </p>
+                            </details>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+
+        @if (itinerarios.Count > 0)
+        {
+            <section class="mt-4" aria-labelledby="itinerarios-title">
+                <h2 id="itinerarios-title" class="h4">Itinerarios completos a Galápagos</h2>
+                <p class="text-secondary">Los tramos se reservan juntos; cada pasajero selecciona un asiento distinto en cada vuelo.</p>
+                <div class="row g-3">
+                    @foreach (var p in itinerarios)
+                    {
+                        <div class="col-12">
+                            <article class="card shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                                        <div>
+                                            <h3 class="h5">@(p.Tipo == "IDA" ? "Ida" : "Regreso"): @p.RutaTexto</h3>
+                                            <p class="mb-1">@p.Primero.fechaOperacion.ToString("ddd dd/MM/yyyy", es) · @p.Primero.frecuencia.horaSalida.Substring(0, 5) - @p.Ultimo.frecuencia.horaLlegada.Substring(0, 5)</p>
+                                            <p class="small text-secondary mb-0">
+                                                @foreach (var t in p.Tramos)
+                                                {
+                                                    <span class="d-block">@t.CodigoVuelo · @t.RutaTexto · @t.HorarioTexto</span>
+                                                }
+                                            </p>
+                                        </div>
+                                        <div class="text-md-end">
+                                            <div class="fw-bold">@p.PrecioPorPasajero.ToString("N2") USD <small class="text-secondary fw-normal">por pasajero, todos los tramos</small></div>
+                                            <div class="small mb-2">@p.AsientosDisponibles asientos disponibles en cada tramo</div>
+                                            @if (p.AsientosDisponibles < Model.Pasajeros)
+                                            {
+                                                <span class="badge text-bg-secondary">Sin capacidad suficiente</span>
+                                            }
+                                            else if (autenticado)
+                                            {
+                                                <a asp-action="Asientos" asp-route-clave="@p.Clave" asp-route-pasajeros="@Model.Pasajeros" class="btn btn-primary">Elegir itinerario</a>
+                                            }
+                                            else
+                                            {
+                                                <a asp-area="Identity" asp-page="/Account/Login"
+                                                   asp-route-returnUrl="@Url.Action("Asientos", new { clave = p.Clave, pasajeros = Model.Pasajeros })"
+                                                   class="btn btn-primary">Iniciar sesión para reservar</a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>

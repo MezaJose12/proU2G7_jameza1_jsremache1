@@ -1,0 +1,44 @@
+﻿@model BusquedaVuelo
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+@* Pantalla 1 - Pagina de inicio *@
+<div class="py-4">
+    <section class="text-center mb-4">
+        <h1 class="h3 fw-bold">Vuela a tu próximo destino</h1>
+        <p class="text-secondary mb-0">Viajes privados con atención personalizada.</p>
+    </section>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="titulo-busqueda">
+        <div class="card-body">
+            <h2 id="titulo-busqueda" class="h5 fw-bold mb-3">Encuentra tu vuelo</h2>
+            <partial name="_FormBusqueda" model="Model" />
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="destinos-title">
+        <h2 id="destinos-title" class="h5 fw-bold mb-3">Destinos con rutas activas</h2>
+        <div class="row g-3">
+            @if (Model.Rutas.Count == 0)
+            {
+                <div class="col-12"><p class="text-secondary">No hay rutas activas configuradas en este momento.</p></div>
+            }
+            @foreach (var ruta in Model.Rutas)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <article class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@ruta.Texto</h3>
+                            <p class="card-text text-secondary small mb-0">Los días y horarios se muestran al consultar vuelos.</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

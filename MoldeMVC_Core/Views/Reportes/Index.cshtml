@@ -1,0 +1,181 @@
+@model MoldeMVC_Core.Controllers.ReportesController.ReporteResultado
+@{
+    ViewData["Title"] = "Reportes";
+    string Dinero(decimal v) => v.ToString("N2") + " USD";
+    var totalCapacidad = Model.Ocupacion.Sum(f => f.Capacidad);
+    var totalOcupados = Model.Ocupacion.Sum(f => f.Confirmados + f.Reservados);
+    var totalIngresos = Model.Ocupacion.Sum(f => f.Ingresos);
+    var ocupacionGlobal = totalCapacidad == 0 ? 0 : (int)Math.Round(100.0 * totalOcupados / totalCapacidad);
+}
+<style>
+    .report-bar { transition: width .2s ease-in-out; }
+    .reporte-impreso { display: none; }
+    @@media print {
+        header, footer, .aviation-background, .no-print, .solo-pantalla { display: none !important; }
+        body, .body-content, main, .container { background: #fff !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: 100% !important; }
+        .reporte-impreso { display: block !important; color: #000; font-size: 10.5pt; font-family: Arial, Helvetica, sans-serif; }
+        .reporte-impreso h1 { font-size: 15pt; margin: 0 0 2pt; }
+        .reporte-impreso .meta { font-size: 9pt; color: #333; margin-bottom: 10pt; padding-bottom: 6pt; border-bottom: 2px solid #000; }
+        .reporte-impreso h2 { font-size: 11.5pt; margin: 12pt 0 5pt; text-transform: uppercase; letter-spacing: .3pt; }
+        .reporte-impreso table { width: 100%; border-collapse: collapse; }
+        .reporte-impreso th, .reporte-impreso td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+        .reporte-impreso thead th { background: #e9ecef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
+        .reporte-impreso thead { display: table-header-group; }
+        .reporte-impreso tr { break-inside: avoid; }
+        .reporte-impreso .num { text-align: right; white-space: nowrap; }
+        .reporte-impreso tfoot td { font-weight: bold; background: #f4f4f4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .reporte-impreso .kpi td:first-child { width: 60%; }
+        .reporte-impreso .nota { font-size: 8pt; color: #555; margin-top: 10pt; }
+        @@page { size: A4; margin: 14mm 12mm; }
+    }
+</style>
+
+@* Pantalla 21 - Consultas y reportes administrativos *@
+<div class="py-4 solo-pantalla">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 21 - Administración</p>
+            <h1 class="h2 fw-bold">Consultas y reportes</h1>
+            <p class="text-secondary mb-0">Ocupación por vuelo y actividad comercial del periodo. No es un reporte financiero ni un comprobante tributario.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 no-print">
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Volver al panel</a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+    </div>
+
+    <section class="card shadow-sm mb-4 no-print" aria-labelledby="filtro-title">
+        <div class="card-body">
+            <h2 id="filtro-title" class="h5">Filtrar por fecha de operación y ruta</h2>
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="desde">Desde</label>
+                    <input class="form-control" id="desde" name="desde" type="date" value="@Model.Desde.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="hasta">Hasta</label>
+                    <input class="form-control" id="hasta" name="hasta" type="date" value="@Model.Hasta.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="ruta">Ruta</label>
+                    <select id="ruta" name="ruta" class="form-select">
+                        <option value="">Todas</option>
+                        @foreach (var r in Model.Rutas)
+                        {
+                            <option value="@r" selected="@(r == Model.Ruta)">@r</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-primary">Aplicar filtro</button></div>
+                <div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
+            </form>
+        </div>
+    </section>
+
+    <p class="small text-secondary">Periodo del reporte: @Model.Desde.ToString("dd/MM/yyyy") al @Model.Hasta.ToString("dd/MM/yyyy")@(string.IsNullOrEmpty(Model.Ruta) ? "" : " · Ruta " + Model.Ruta).</p>
+
+    <section class="mb-4" aria-labelledby="resumen-title">
+        <h2 id="resumen-title" class="h5 mb-3">Actividad comercial</h2>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Compras registradas</span><strong class="d-block fs-3">@Model.Compras</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Compras pagadas</span><strong class="d-block fs-3">@Model.ComprasPagadas</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Importe pagado</span><strong class="d-block fs-3">@Dinero(Model.ImportePagado)</strong><span class="small text-secondary">Simulado</span></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Compras anuladas</span><strong class="d-block fs-3">@Model.ComprasAnuladas</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Pagos aprobados / rechazados</span><strong class="d-block fs-3">@Model.PagosAprobados / @Model.PagosRechazados</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Pagos reversados</span><strong class="d-block fs-3">@Model.PagosReversados</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Reservas canceladas</span><strong class="d-block fs-3">@Model.ReservasCanceladas</strong></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><span class="text-secondary">Reservas expiradas</span><strong class="d-block fs-3">@Model.ReservasExpiradas</strong></div></div></div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="ocupacion-title">
+        <div class="card-header bg-white"><h2 id="ocupacion-title" class="h5 mb-0">Ocupación por vuelo</h2></div>
+        @if (Model.Ocupacion.Count == 0)
+        {
+            <div class="card-body"><p class="text-secondary mb-0">No hay vuelos en el periodo seleccionado.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th scope="col">Vuelo</th><th scope="col">Fecha</th><th scope="col">Ruta</th><th scope="col">Horario</th><th scope="col">Aeronave</th><th scope="col">Estado</th><th scope="col">Ocupación</th><th scope="col" class="text-end">Ingresos</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.Ocupacion)
+                        {
+                            <tr>
+                                <td>@f.Vuelo.CodigoVuelo</td>
+                                <td>@f.Vuelo.FechaTexto</td>
+                                <td>@f.Vuelo.RutaTexto</td>
+                                <td>@f.Vuelo.HorarioTexto</td>
+                                <td>@(f.Vuelo.aeronave?.matricula ?? "—")</td>
+                                <td>@f.Vuelo.estado</td>
+                                <td style="min-width:11rem">
+                                    <div class="d-flex justify-content-between small mb-1"><span>@f.Confirmados confirmados · @f.Reservados reservados</span><strong>@f.Porcentaje %</strong></div>
+                                    <div class="progress" role="progressbar" aria-label="Ocupación del vuelo @f.Vuelo.CodigoVuelo" aria-valuenow="@f.Porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar report-bar" style="width: @f.Porcentaje%"></div>
+                                    </div>
+                                    <small class="text-secondary">@(f.Confirmados + f.Reservados) de @f.Capacidad asientos</small>
+                                </td>
+                                <td class="text-end">@Dinero(f.Ingresos)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@* Versión para impresión: solo los datos principales *@
+<div class="reporte-impreso" aria-hidden="true">
+    <h1>Reporte de ocupación y actividad comercial</h1>
+    <div class="meta">
+        Periodo: @Model.Desde.ToString("dd/MM/yyyy") – @Model.Hasta.ToString("dd/MM/yyyy")
+        · Ruta: @(string.IsNullOrEmpty(Model.Ruta) ? "Todas" : Model.Ruta)
+        · Generado: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+    </div>
+
+    <h2>Resumen</h2>
+    <table class="kpi">
+        <tbody>
+            <tr><td>Vuelos en el periodo</td><td class="num">@Model.Ocupacion.Count</td></tr>
+            <tr><td>Ocupación global</td><td class="num">@ocupacionGlobal % (@totalOcupados de @totalCapacidad asientos)</td></tr>
+            <tr><td>Compras registradas / pagadas / anuladas</td><td class="num">@Model.Compras / @Model.ComprasPagadas / @Model.ComprasAnuladas</td></tr>
+            <tr><td>Importe pagado</td><td class="num">@Dinero(Model.ImportePagado)</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Ocupación por vuelo</h2>
+    @if (Model.Ocupacion.Count == 0)
+    {
+        <p>No hay vuelos en el periodo seleccionado.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Estado</th><th class="num">Asientos</th><th class="num">Ocupación</th><th class="num">Ingresos</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Ocupacion)
+                {
+                    <tr>
+                        <td>@f.Vuelo.CodigoVuelo</td>
+                        <td>@f.Vuelo.FechaTexto</td>
+                        <td>@f.Vuelo.RutaTexto</td>
+                        <td>@f.Vuelo.estado</td>
+                        <td class="num">@(f.Confirmados + f.Reservados) / @f.Capacidad</td>
+                        <td class="num">@f.Porcentaje %</td>
+                        <td class="num">@Dinero(f.Ingresos)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="4">Total</td><td class="num">@totalOcupados / @totalCapacidad</td><td class="num">@ocupacionGlobal %</td><td class="num">@Dinero(totalIngresos)</td></tr>
+            </tfoot>
+        </table>
+    }
+    <p class="nota">Documento informativo de uso interno. No es un reporte financiero ni un comprobante tributario. Importes simulados.</p>
+</div>

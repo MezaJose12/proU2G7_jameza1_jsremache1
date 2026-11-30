@@ -1,0 +1,64 @@
+@model TramoAsientos
+@{
+    // Mapa de asientos del Embraer Phenom 300E (DP-11), con el formato del proyecto de la Unidad 1.
+    // ViewData["Seleccionable"] = true permite elegir asientos libres (pantalla 8).
+    var seleccionable = ViewData["Seleccionable"] as bool? == true;
+    var filas = Model.Asientos.GroupBy(a => a.Fila).OrderBy(g => g.Key).ToList();
+    // En Aeronaves/Details el mapa no pertenece a un vuelo: el modelo llega en ViewData["ModeloAeronave"]
+    var esVuelo = !string.IsNullOrEmpty(Model.Vuelo._id);
+    var modelo = ViewData["ModeloAeronave"] as string
+        ?? (Model.Vuelo.aeronave == null ? "Sin aeronave" : Model.Vuelo.aeronave.fabricante + " " + Model.Vuelo.aeronave.modelo);
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5">Cabina - @modelo</h2>
+        <p class="small text-secondary">
+            @if (esVuelo)
+            {
+                <span>Tramo @(Model.Indice + 1): @Model.Vuelo.CodigoVuelo · @Model.Vuelo.RutaTexto · @Model.Vuelo.HorarioTexto.</span>
+            }
+            La proa se representa a la izquierda; los estados se expresan con color y texto.
+        </p>
+        <div class="border rounded-4 p-3 p-md-4 bg-light" role="group" aria-label="Mapa de asientos @(esVuelo ? "del vuelo " + Model.Vuelo.RutaTexto : "de la aeronave")">
+            <div class="d-flex justify-content-between small text-secondary mb-3"><span>&lt; Proa</span><span>Baño / servicio</span></div>
+            <div class="d-flex flex-column gap-3">
+                @foreach (var fila in filas)
+                {
+                    <div class="d-flex align-items-center justify-content-center gap-3">
+                        @foreach (var a in fila.OrderBy(x => x.Lado == "D" ? 0 : 1))
+                        {
+                            var id = $"t{Model.Indice}-a{a.Numero}";
+                            var claseEstado = a.EstadoVisual switch
+                            {
+                                "RESERVADO" => "seat-reserved",
+                                "OCUPADO" => "btn-danger",
+                                _ => "btn-success"
+                            };
+                            <div class="text-center">
+                                @if (seleccionable && !a.Ocupado)
+                                {
+                                    <input class="btn-check asiento-check" type="checkbox" name="sel" id="@id" value="@Model.Indice:@a.Numero" data-tramo="@Model.Indice" autocomplete="off" />
+                                    <label class="btn btn-outline-success seat-choice" for="@id" title="@a.Ubicacion"><strong>@a.Codigo</strong><span class="d-block small">@a.EstadoTexto</span></label>
+                                }
+                                else
+                                {
+                                    <span class="btn @claseEstado disabled" title="@a.Ubicacion" aria-label="Asiento @a.Codigo: @a.EstadoTexto"><strong>@a.Codigo</strong><span class="d-block small">@a.EstadoTexto</span></span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="text-center text-secondary small mt-3">PASILLO</div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-3" aria-label="Leyenda de estados">
+            <span><span class="badge text-bg-success">*</span> Disponible</span>
+            <span><span class="badge seat-reserved">*</span> Reservado</span>
+            <span><span class="badge text-bg-danger">*</span> Ocupado</span>
+            @if (seleccionable)
+            {
+                <span><span class="badge border border-dark text-success">OK</span> Su selección</span>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@model CheckInForm
+@using MoldeMVC_Core.Roles
+@{
+    ViewData["Title"] = "Check-in";
+    var esCounter = User.IsInRole(NombresRol.Counter);
+}
+
+@* Pantalla 15 - Check-in en linea (DP-12) *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 15 - Servicio al pasajero</p>
+        <h1 class="h2 fw-bold">Check-in</h1>
+        <p class="text-secondary">Registra el check-in de cada pasajero confirmado dentro de la ventana habilitada.</p>
+    </header>
+
+    <form asp-action="Index" method="post" class="card shadow-sm mb-4" novalidate>
+        <div class="card-body">
+            <h2 class="h5">Buscar reserva y pasajero</h2>
+            <p class="text-secondary">Se verifican titularidad, compra pagada, documento y ventana de salida. @ViewBag.Ventana En un viaje con escala, el check-in cubre todos los tramos.</p>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-12 col-md-5">
+                    <label asp-for="CodigoReserva" class="form-label"></label>
+                    <input asp-for="CodigoReserva" class="form-control text-uppercase" placeholder="RV00000001" maxlength="20" autocomplete="off" />
+                    <span asp-validation-for="CodigoReserva" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label asp-for="Documento" class="form-label">Documento del pasajero</label>
+                    <input asp-for="Documento" class="form-control" maxlength="20" autocomplete="off" />
+                    <span asp-validation-for="Documento" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Registrar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <section class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5">¿No recuerdas el código de reserva?</h2>
+            <p class="text-secondary">El check-in solo está disponible para reservas pagadas dentro de la ventana habilitada.</p>
+            <a asp-controller="Reservas" asp-action="MisReservas" class="btn btn-outline-primary">@(esCounter ? "Reservas" : "Mis reservas")</a>
+        </div>
+    </section>
+
+    <p class="small text-secondary mt-3">El check-in no sustituye los controles aeroportuarios; es un registro académico.</p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

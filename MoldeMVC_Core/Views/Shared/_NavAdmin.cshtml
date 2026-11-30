@@ -1,0 +1,91 @@
+@inject MoldeMVC_Core.Services.ServicioPermisos Permisos
+@using MoldeMVC_Core.Roles
+@* Navegacion del panel de administracion: migas de pan, boton Volver y menu de modulos.
+   El layout la muestra automaticamente en las pantallas administrativas. *@
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var accion = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool esSuper = User.IsInRole(NombresRol.SuperAdmin);
+    bool Igual(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    // (Permiso "Ver" requerido, Titulo, Controlador, Accion de inicio del modulo)
+    var modulos = new List<(string? Permiso, string Titulo, string Controlador, string Accion)>
+    {
+        ("Vuelos", "Vuelos", "Vuelos", "Index"),
+        ("Itinerarios", "Itinerarios", "Itinerarios", "Index"),
+        ("Aeronaves", "Aeronaves", "Aeronaves", "Index"),
+        ("Asignaciones", "Asignaciones", "Asignaciones", "Index"),
+        ("Rutas", "Rutas", "Rutas", "Index"),
+        ("Aeropuertos", "Aeropuertos", "Aeropuertos", "Index"),
+        ("Reservas", "Reservas", "Reservas", "MisReservas"),
+        ("Pasajeros", "Pasajeros", "Pasajeros", "Index"),
+        ("Usuarios", "Usuarios", "Usuarios", "Index"),
+        ("Catalogos", "Catálogos", "Catalogos", "Index"),
+        ("Compras", "Reportes", "Reportes", "Index"),
+        ("Rutas", "Consultas", "Colecciones", "Index"),
+    };
+    if (esSuper)
+    {
+        modulos.Add((null, "Roles", "Roles", "Index"));
+        modulos.Add((null, "Permisos", "Permisos", "Listar"));
+    }
+
+    var visibles = new List<(string Titulo, string Controlador, string Accion)>();
+    foreach (var m in modulos)
+    {
+        if (m.Permiso == null || await Permisos.TienePermisoAsync(User, m.Permiso, "Ver"))
+        {
+            visibles.Add((m.Titulo, m.Controlador, m.Accion));
+        }
+    }
+
+    var enPanel = Igual(controlador, "Admin");
+    var modulo = modulos.FirstOrDefault(m => Igual(m.Controlador, controlador));
+    var enInicioModulo = !enPanel && Igual(accion, modulo.Accion);
+    var titulo = ViewData["Title"]?.ToString() ?? accion;
+}
+<nav class="nav-admin card shadow-sm mb-4 d-print-none" aria-label="Navegación de administración">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+                @if (enPanel)
+                {
+                    <li class="breadcrumb-item active" aria-current="page">Administración</li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Index">Administración</a></li>
+                    @if (enInicioModulo)
+                    {
+                        <li class="breadcrumb-item active" aria-current="page">@modulo.Titulo</li>
+                    }
+                    else
+                    {
+                        <li class="breadcrumb-item"><a asp-controller="@modulo.Controlador" asp-action="@modulo.Accion">@modulo.Titulo</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@titulo</li>
+                    }
+                }
+            </ol>
+            @if (!enPanel)
+            {
+                @if (enInicioModulo)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Admin" asp-action="Index">&larr; Volver al panel</a>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="@modulo.Controlador" asp-action="@modulo.Accion">&larr; Volver a @modulo.Titulo.ToLower()</a>
+                }
+            }
+        </div>
+        <ul class="nav nav-pills nav-admin-modulos flex-nowrap overflow-auto mt-2 pt-2 border-top small">
+            <li class="nav-item"><a class="nav-link text-nowrap @(enPanel ? "active" : "")" asp-controller="Admin" asp-action="Index" aria-current="@(enPanel ? "page" : null)">Panel</a></li>
+            @foreach (var v in visibles)
+            {
+                var activo = Igual(v.Controlador, controlador);
+                <li class="nav-item"><a class="nav-link text-nowrap @(activo ? "active" : "")" asp-controller="@v.Controlador" asp-action="@v.Accion" aria-current="@(activo ? "page" : null)">@v.Titulo</a></li>
+            }
+        </ul>
+    </div>
+</nav>

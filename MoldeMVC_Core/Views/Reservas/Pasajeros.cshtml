@@ -1,0 +1,85 @@
+@model PasajerosReservaForm
+@{
+    ViewData["Title"] = "Datos de pasajeros";
+    ViewData["PasoCompra"] = 4;
+    var tramos = Model.Producto?.Tramos ?? new List<Vuelo>();
+    var codigos = string.Join(" + ", tramos.Select(t => t.CodigoVuelo));
+}
+
+@* Pantalla 9 - Registro de datos del pasajero *@
+<div class="py-4">
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Pantalla 9 - Datos de viaje</p>
+        <h1 class="h2 fw-bold">Datos de los pasajeros</h1>
+        <p class="text-secondary">Ingresa los datos tal como aparecen en el documento de identidad. Vuelo @codigos - @Model.Pasajeros.Count pasajero(s).</p>
+    </header>
+
+    <form asp-action="Pasajeros" method="post" id="pasajerosForm" novalidate>
+        <input type="hidden" asp-for="Clave" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        @for (var i = 0; i < Model.Pasajeros.Count; i++)
+        {
+            var asientos = Model.Pasajeros[i].Asientos.Split(',');
+            var textoAsientos = string.Join(" / ", Enumerable.Range(0, Math.Min(tramos.Count, asientos.Length))
+                .Select(t => (tramos.Count > 1 ? tramos[t].ruta.origen.codigoIATA + "-" + tramos[t].ruta.destino.codigoIATA + " " : "") + "#" + asientos[t]));
+            <section class="card shadow-sm mb-3" aria-labelledby="pasajero-@i">
+                <div class="card-header bg-white d-flex justify-content-between">
+                    <h2 id="pasajero-@i" class="h5 mb-0">Pasajero @(i + 1)</h2>
+                    <span class="badge text-bg-light border">Asientos @textoAsientos</span>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" asp-for="Pasajeros[i].Asientos" />
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Pasajeros[i].Datos.Nombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                            <input asp-for="Pasajeros[i].Datos.Nombres" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Pasajeros[i].Datos.Nombres" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Pasajeros[i].Datos.Apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                            <input asp-for="Pasajeros[i].Datos.Apellidos" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Pasajeros[i].Datos.Apellidos" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label asp-for="Pasajeros[i].Datos.TipoDocumento" class="form-label">Tipo de documento <span class="text-danger">*</span></label>
+                            <select asp-for="Pasajeros[i].Datos.TipoDocumento" asp-items="Model.TiposDocumento" class="form-select">
+                                <option value="">Seleccione</option>
+                            </select>
+                            <span asp-validation-for="Pasajeros[i].Datos.TipoDocumento" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-7">
+                            <label asp-for="Pasajeros[i].Datos.NumeroDocumento" class="form-label">Número de documento <span class="text-danger">*</span></label>
+                            <input asp-for="Pasajeros[i].Datos.NumeroDocumento" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="Pasajeros[i].Datos.NumeroDocumento" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Pasajeros[i].Datos.FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                            <input asp-for="Pasajeros[i].Datos.FechaNacimiento" type="date" class="form-control" />
+                            <span asp-validation-for="Pasajeros[i].Datos.FechaNacimiento" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Pasajeros[i].Datos.Correo" class="form-label">Correo</label>
+                            <input asp-for="Pasajeros[i].Datos.Correo" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="Pasajeros[i].Datos.Correo" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Pasajeros[i].Datos.Telefono" class="form-label">Teléfono</label>
+                            <input asp-for="Pasajeros[i].Datos.Telefono" class="form-control" autocomplete="tel" placeholder="0991234567" />
+                            <span asp-validation-for="Pasajeros[i].Datos.Telefono" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <a asp-action="Asientos" asp-route-clave="@Model.Clave" asp-route-pasajeros="@Model.Pasajeros.Count" class="btn btn-outline-secondary">Volver a asientos</a>
+            <button type="submit" class="btn btn-primary">Revisar reserva</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

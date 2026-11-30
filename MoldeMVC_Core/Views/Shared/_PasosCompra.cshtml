@@ -1,0 +1,32 @@
+@model int
+@* Barra de progreso del proceso de compra. Model = numero del paso actual (1..7).
+   Se muestra desde el layout cuando la vista define ViewData["PasoCompra"]. *@
+@{
+    var pasos = new[] { "Búsqueda", "Vuelo", "Asientos", "Pasajeros", "Revisión", "Pago", "Confirmación" };
+    var actual = Math.Clamp(Model, 1, pasos.Length);
+    var porcentaje = (int)Math.Round(100.0 * (actual - 1) / (pasos.Length - 1));
+}
+<nav class="pasos-compra card shadow-sm mb-4 d-print-none" aria-label="Progreso de la compra">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center mb-2 small">
+            <span class="fw-semibold text-primary">Paso @actual de @pasos.Length: @pasos[actual - 1]</span>
+            <span class="text-secondary">@porcentaje % completado</span>
+        </div>
+        <div class="progress pasos-compra-barra mb-3" role="progressbar" aria-label="Avance de la compra"
+             aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: @porcentaje%"></div>
+        </div>
+        <ol class="pasos-compra-lista list-unstyled d-flex justify-content-between mb-0">
+            @for (var i = 0; i < pasos.Length; i++)
+            {
+                var n = i + 1;
+                var estado = n < actual ? "hecho" : n == actual ? "actual" : "pendiente";
+                var lector = estado == "hecho" ? "completado" : estado == "actual" ? "paso actual" : "pendiente";
+                <li class="paso paso-@estado" aria-current="@(n == actual ? "step" : null)">
+                    <span class="paso-circulo" aria-hidden="true">@(n < actual ? "✓" : n.ToString())</span>
+                    <span class="paso-texto">@pasos[i]<span class="visually-hidden"> (@lector)</span></span>
+                </li>
+            }
+        </ol>
+    </div>
+</nav>
