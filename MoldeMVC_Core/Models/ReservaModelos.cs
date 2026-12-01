@@ -6,14 +6,6 @@ namespace MoldeMVC_Core.Models
     // ======================= PANTALLAS 1, 5 y 6: BUSQUEDA =======================
     public partial class BusquedaVuelo
     {
-        public string? Origen { get; set; }
-
-        public string? Destino { get; set; }
-
-        public DateTime? Fecha { get; set; }
-
-        public int Pasajeros { get; set; } = 1;
-
         public List<SelectListItem> Aeropuertos { get; set; } = new();
         public List<RutaDisponible> Rutas { get; set; } = new();
         public List<ProductoViaje> Resultados { get; set; } = new();
@@ -52,9 +44,6 @@ namespace MoldeMVC_Core.Models
     {
         public string Clave { get; set; } = "";
         public List<PasajeroReservaForm> Pasajeros { get; set; } = new();
-
-        // Solo para el counter: cliente titular de la reserva (DP-13)
-        public string? UsuarioClienteId { get; set; }
 
         // Datos para mostrar (no se reciben del navegador: el servidor los recalcula)
         public ProductoViaje? Producto { get; set; }

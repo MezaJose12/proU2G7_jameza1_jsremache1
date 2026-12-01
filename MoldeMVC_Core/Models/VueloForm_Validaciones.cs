@@ -1,15 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MoldeMVC_Core.Models
 {
     // Validaciones del formulario de creacion/edicion de vuelos
-    [ModelMetadataType(typeof(VueloFormMetadatos))]
     public partial class VueloForm
-    {
-    }
-
-    internal sealed class VueloFormMetadatos
     {
         [Display(Name = "Frecuencia (ruta, día y horario)")]
         [Required(ErrorMessage = "Seleccione una frecuencia.")]
@@ -25,6 +19,6 @@ namespace MoldeMVC_Core.Models
 
         [Display(Name = "Estado")]
         [Required(ErrorMessage = "Seleccione el estado.")]
-        public string estado { get; set; } = "";
+        public string estado { get; set; } = "PROGRAMADO";
     }
 }

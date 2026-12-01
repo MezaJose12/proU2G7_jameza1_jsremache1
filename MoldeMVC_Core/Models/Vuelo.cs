@@ -13,10 +13,6 @@ namespace MoldeMVC_Core.Models
         public string _id { get; set; } = default!;
         public int idSql { get; set; } = default!;
 
-        public DateTime fechaOperacion { get; set; } = default!;
-
-        public string estado { get; set; } = default!;
-
         public RutaVuelo ruta { get; set; } = default!;
         public FrecuenciaVuelo frecuencia { get; set; } = default!;
         public AeronaveVuelo? aeronave { get; set; }

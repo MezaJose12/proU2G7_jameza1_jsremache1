@@ -1,16 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MoldeMVC_Core.Models
 {
-    // Validaciones de formato del pago simulado (pantalla 11) - RF-051.
+    // Datos del formulario de pago simulado (pantalla 11). Nunca se guardan completos.
+    // Validaciones de formato - RF-051.
     // Las reglas que dependen del catalogo de marcas (longitudes) siguen en PagoService.
-    [ModelMetadataType(typeof(DatosPagoMetadatos))]
     public partial class DatosPago
-    {
-    }
-
-    internal sealed class DatosPagoMetadatos
     {
         [Display(Name = "Método de pago")]
         [Required(ErrorMessage = "Seleccione el método de pago.")]

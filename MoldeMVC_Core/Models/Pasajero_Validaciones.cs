@@ -1,24 +1,18 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MoldeMVC_Core.Models
 {
-    // Metadatos de presentacion del documento Pasajero (coleccion pasajeros)
-    [ModelMetadataType(typeof(PasajeroMetadatos))]
+    // Anotaciones de presentacion del documento Pasajero (coleccion pasajeros)
     public partial class Pasajero
     {
-    }
-
-    internal sealed class PasajeroMetadatos
-    {
         [Display(Name = "Número de documento")]
-        public string numeroDocumento { get; set; } = "";
+        public string numeroDocumento { get; set; } = default!;
 
         [Display(Name = "Nombres")]
-        public string nombres { get; set; } = "";
+        public string nombres { get; set; } = default!;
 
         [Display(Name = "Apellidos")]
-        public string apellidos { get; set; } = "";
+        public string apellidos { get; set; } = default!;
 
         [Display(Name = "Fecha de nacimiento")]
         public DateTime? fechaNacimiento { get; set; }
@@ -30,6 +24,6 @@ namespace MoldeMVC_Core.Models
         public string? telefono { get; set; }
 
         [Display(Name = "Fecha de registro")]
-        public DateTime fechaRegistro { get; set; }
+        public DateTime fechaRegistro { get; set; } = default!;
     }
 }

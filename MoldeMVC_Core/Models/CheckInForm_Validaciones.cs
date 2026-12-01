@@ -1,15 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MoldeMVC_Core.Models
 {
     // Validaciones del formulario de check-in (pantalla 15)
-    [ModelMetadataType(typeof(CheckInFormMetadatos))]
     public partial class CheckInForm
-    {
-    }
-
-    internal sealed class CheckInFormMetadatos
     {
         [Display(Name = "Código de reserva")]
         [Required(ErrorMessage = "Ingrese el código de reserva.")]

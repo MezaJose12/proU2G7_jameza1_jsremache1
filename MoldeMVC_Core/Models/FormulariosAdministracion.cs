@@ -6,7 +6,7 @@ namespace MoldeMVC_Core.Models
     // Las validaciones de formato van aqui (cliente y servidor); las que consultan la BD
     // (duplicados, referencias, reglas de negocio) las hace cada controlador antes de escribir.
 
-    public class AeropuertoForm
+    public partial class AeropuertoForm
     {
         public string? _id { get; set; }
 
@@ -29,7 +29,7 @@ namespace MoldeMVC_Core.Models
         public bool activo { get; set; } = true;
     }
 
-    public class RutaForm
+    public partial class RutaForm
     {
         public string? _id { get; set; }
 
@@ -51,7 +51,7 @@ namespace MoldeMVC_Core.Models
         public bool activa { get; set; } = true;
     }
 
-    public class FrecuenciaForm
+    public partial class FrecuenciaForm
     {
         [Required]
         public string rutaId { get; set; } = "";
@@ -72,7 +72,7 @@ namespace MoldeMVC_Core.Models
         public TimeSpan? horaLlegada { get; set; }
     }
 
-    public class AeronaveForm
+    public partial class AeronaveForm
     {
         public string? _id { get; set; }
 
@@ -96,7 +96,7 @@ namespace MoldeMVC_Core.Models
         public string estado { get; set; } = EstadosAeronave.Disponible;
     }
 
-    public class ItinerarioForm
+    public partial class ItinerarioForm
     {
         public string? _id { get; set; }
 
@@ -119,7 +119,7 @@ namespace MoldeMVC_Core.Models
         public List<string?> tramos { get; set; } = new() { null, null, null, null };
     }
 
-    public class CatalogoForm
+    public partial class CatalogoForm
     {
         public string? _id { get; set; }
 
@@ -153,7 +153,7 @@ namespace MoldeMVC_Core.Models
         public string? prefijosReferencia { get; set; }
     }
 
-    public class AsignacionForm
+    public partial class AsignacionForm
     {
         [Required]
         public string _id { get; set; } = "";
@@ -164,7 +164,7 @@ namespace MoldeMVC_Core.Models
         public int? numeroAsiento { get; set; }
     }
 
-    public class UsuarioForm
+    public partial class UsuarioForm
     {
         public string? Id { get; set; }
 

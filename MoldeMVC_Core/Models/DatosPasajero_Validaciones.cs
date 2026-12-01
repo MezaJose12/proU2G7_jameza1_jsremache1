@@ -1,20 +1,15 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MoldeMVC_Core.Models
 {
-    // Validaciones de formato de los datos de un pasajero (pantalla 9) - RF-024.
+    // Datos de un pasajero que llegan desde un formulario (pantalla 9).
+    // Validaciones de formato - RF-024.
     // Las reglas que consultan la BD (catalogo de tipos de documento) siguen en PasajeroService.
-    [ModelMetadataType(typeof(DatosPasajeroMetadatos))]
     public partial class DatosPasajero
-    {
-    }
-
-    internal sealed class DatosPasajeroMetadatos
     {
         [Display(Name = "Tipo de documento")]
         [Required(ErrorMessage = "Seleccione el tipo de documento.")]
-        public string TipoDocumento { get; set; } = "";
+        public string TipoDocumento { get; set; } = TiposDocumento.Cedula;
 
         [Display(Name = "Número de documento")]
         [Required(ErrorMessage = "Ingrese el número de documento.")]

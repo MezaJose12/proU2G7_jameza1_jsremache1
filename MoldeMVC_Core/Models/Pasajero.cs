@@ -14,19 +14,6 @@ namespace MoldeMVC_Core.Models
         public int idSql { get; set; } = default!;
         public TipoDocumento tipoDocumento { get; set; } = default!;
 
-        public string numeroDocumento { get; set; } = default!;
-
-        public string nombres { get; set; } = default!;
-
-        public string apellidos { get; set; } = default!;
-
-        public DateTime? fechaNacimiento { get; set; }
-
-        public string? correo { get; set; }
-
-        public string? telefono { get; set; }
-
-        public DateTime fechaRegistro { get; set; } = default!;
     }
 
     [BsonIgnoreExtraElements]
