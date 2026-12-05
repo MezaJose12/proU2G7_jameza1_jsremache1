@@ -26,7 +26,7 @@
     }
     else if (seleccion)
     {
-        <form asp-action="Asientos" method="post" id="formAsientos">
+        <form asp-action="Asientos" method="post" id="formAsientos" data-max-asientos="@Model.Pasajeros">
             <input type="hidden" name="clave" value="@Model.Clave" />
             <input type="hidden" name="pasajeros" value="@Model.Pasajeros" />
             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
@@ -93,26 +93,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Validacion de cliente: un asiento por pasajero en cada tramo (el servidor vuelve a validar)
-        (function () {
-            var maximo = @Model.Pasajeros;
-            $('#formAsientos').on('change', '.asiento-check', function () {
-                var tramo = $(this).data('tramo');
-                if ($('.asiento-check[data-tramo="' + tramo + '"]:checked').length > maximo) {
-                    this.checked = false;
-                    alert('Solo puede elegir ' + maximo + ' asiento(s) por tramo.');
-                }
-                $('#contador-' + tramo).text($('.asiento-check[data-tramo="' + tramo + '"]:checked').length);
-            });
-            $('#formAsientos').on('submit', function (e) {
-                var ok = true;
-                $('[id^=contador-]').each(function () { if (parseInt($(this).text(), 10) !== maximo) ok = false; });
-                if (!ok) {
-                    e.preventDefault();
-                    alert('Elija ' + maximo + ' asiento(s) en cada tramo.');
-                }
-            });
-        })();
-    </script>
+    <script src="~/js/reservas-asientos.js" asp-append-version="true"></script>
 }

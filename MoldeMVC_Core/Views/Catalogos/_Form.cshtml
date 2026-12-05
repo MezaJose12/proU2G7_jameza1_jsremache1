@@ -14,7 +14,7 @@
         <label asp-for="tipo" class="form-label"></label>
         @if (creando)
         {
-            <select asp-for="tipo" class="form-select" id="tipoCatalogo">
+            <select asp-for="tipo" class="form-select" id="tipoCatalogo" data-tipo-marca="@TiposCatalogo.MarcaTarjeta">
                 @foreach (var t in CatalogosController.TiposAdministrables)
                 {
                     <option value="@t">@(t == TiposCatalogo.MarcaTarjeta ? "Marca de tarjeta" : "Método de pago")</option>
@@ -89,14 +89,5 @@
 
 @if (creando)
 {
-    <script>
-        // Muestra los campos de la marca solo cuando el tipo es "Marca de tarjeta"
-        document.addEventListener('DOMContentLoaded', function () {
-            var tipo = document.getElementById('tipoCatalogo');
-            var bloque = document.querySelector('[data-solo-marca]');
-            function actualizar() { bloque.hidden = tipo.value !== '@TiposCatalogo.MarcaTarjeta'; }
-            tipo.addEventListener('change', actualizar);
-            actualizar();
-        });
-    </script>
+    <script src="~/js/catalogos-form.js" asp-append-version="true"></script>
 }
